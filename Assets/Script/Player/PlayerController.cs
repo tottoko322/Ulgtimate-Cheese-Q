@@ -396,9 +396,9 @@ public class PlayerController : MonoBehaviour, IDamageReceiver
             transform.localScale = new Vector3(moveInput.x, 1, 1);
             anim.SetBool("Run", true);
         }
-        else
+        else //スタンド
         {
-            transform.localScale = new Vector3(1, 1, 1);
+            transform.localScale = new Vector3(moveInputX, 1, 1);
             anim.SetBool("Run", false);
             anim.SetBool("WallSlide", false);
         }
@@ -454,6 +454,17 @@ public class PlayerController : MonoBehaviour, IDamageReceiver
         else
         {
             anim.SetBool("FastFall", false);
+        }
+
+        //回避
+        if (isEvasion)
+        {
+            transform.localScale = new Vector3(moveInputX, 1, 1);
+            anim.SetBool("Dash", true);
+        }
+        else
+        {
+            anim.SetBool("Dash", false);
         }
 
         //アタック
