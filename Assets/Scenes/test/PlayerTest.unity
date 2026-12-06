@@ -1570,15 +1570,13 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Scaffold
   isPassive: 1
   isCircularOrbit: 0
+  startRightMove: 1
   center: {x: 0, y: 0}
   radius: 2
   rotationSpeed: 50
-  startRightMove: 1
   horizontalDistance: 3
-  horizontalSpeed: 1
-  virticalDistance: 3
-  virticalSpeed: 2
-  player: {fileID: 1745922055}
+  verticalDistance: 0
+  linearSpeed: 1
 --- !u!212 &213722037
 SpriteRenderer:
   serializedVersion: 2
@@ -10186,6 +10184,16 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b701ce9bce4e8c3479438dd5ccff13a6, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerController
+  inputActions: {fileID: -944628639613478452, guid: c557d52d9b8f30e4cb32b067d329002d, type: 3}
+  groundLayer:
+    serializedVersion: 2
+    m_Bits: 8
+  climbableWallLayer:
+    serializedVersion: 2
+    m_Bits: 64
+  enemyLayer:
+    serializedVersion: 2
+    m_Bits: 256
   groundMoveSpeed: 6
   jumpPower: 4
   airJumpPower: 4
@@ -10203,9 +10211,6 @@ MonoBehaviour:
   wallKickForce: 6
   wallRayLength: 1
   detachWallMultiplier: 0
-  climbableWallLayer:
-    serializedVersion: 2
-    m_Bits: 64
   ledgeClimbUpSpeed: 5
   ledgeClimbForwardSpeed: 3
   ledgeJumpUpTime: 0.3
@@ -10219,15 +10224,9 @@ MonoBehaviour:
   playerAttackDamage: 5
   playerGiveKnockBack: {x: 0, y: 0}
   playerAttackInvincibleTime: 0
-  enemyLayer:
-    serializedVersion: 2
-    m_Bits: 256
+  hurtTime: 0
   evasionDistance: 3
   evasionSpeed: 6
-  groundLayer:
-    serializedVersion: 2
-    m_Bits: 8
-  inputActions: {fileID: -944628639613478452, guid: c557d52d9b8f30e4cb32b067d329002d, type: 3}
 --- !u!114 &1745922061
 MonoBehaviour:
   m_ObjectHideFlags: 0

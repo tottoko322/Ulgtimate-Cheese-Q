@@ -7,12 +7,12 @@ public class Scaffold : MonoBehaviour
     [SerializeField] private bool isCircularOrbit;
     [SerializeField] private bool startRightMove; //初め、右向き(または右回転)に移動する
 
-    [Header("CircularOrbit")] //円軌道の際の変数
+    [Header("CircularOrbit")] //円軌道の変数
     [SerializeField] private Vector2 center; //円軌道の中心の座標
     [SerializeField] private float radius; //半径の大きさ
     [SerializeField] private float rotationSpeed; //回転するスピード
 
-    [Header("StraightOrbit")] //直線軌道の際の変数
+    [Header("StraightOrbit")] //直線軌道の変数
     [SerializeField] private float horizontalDistance; //横方向の移動距離
     [SerializeField] private float verticalDistance; //縦方向の移動距離
     [SerializeField] private float linearSpeed; //直線移動する際のスピード
