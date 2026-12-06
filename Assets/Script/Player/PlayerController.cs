@@ -30,60 +30,128 @@ public class PlayerController : MonoBehaviour, IDamageReceiver
     [SerializeField] private LayerMask enemyLayer;
     
     [Header("Ground Movement")]
-    [SerializeField] private float groundMoveSpeed; //地上での左右移動の速度
+    [SerializeField]
+    [Tooltip("地上での左右移動の速度")]
+    private float groundMoveSpeed; 
 
     [Header("Jump")]
-    [SerializeField] private float jumpPower; //ジャンプ時に上向きに加える力の大きさ
-    [SerializeField] private float airJumpPower; //空中ジャンプ時に上向きに加える力の大きさ
-    [SerializeField] private float fallPower; //ジャンプボタンを離したときに下向きに加える力の大きさ
-    [SerializeField] private float maxJumpHoldTime; //ジャンプの高さ調節時に上向きに力を与え続ける時間(値が大きいと高く、長く飛ぶ)
-    [SerializeField] private float jumpHoldForce; //ジャンプの高さ調節時に上向きに加える力の大きさ
-    [SerializeField] private float boxRayLength; //地上ジャンプの受け入れためのbox(プレイヤーの下面から出ている)の大きさ
+    [SerializeField]
+    [Tooltip("ジャンプ時に上向きに加える力の大きさ")]
+    private float jumpPower;
+    [SerializeField]
+    [Tooltip("空中ジャンプ時に上向きに加える力の大きさ")]
+    private float airJumpPower;
+    [SerializeField]
+    [Tooltip("ジャンプボタンを離したときに下向きに加える力の大きさ")]
+    private float fallPower;
+    [SerializeField]
+    [Tooltip("ジャンプの高さ調節時に上向きに力を与え続ける時間(値が大きいと高く、長く飛ぶ)")]
+    private float maxJumpHoldTime;
+    [SerializeField]
+    [Tooltip("ジャンプの高さ調節時に上向きに加える力の大きさ")]
+    private float jumpHoldForce;
+    [SerializeField]
+    [Tooltip("地上ジャンプの受け入れためのbox(プレイヤーの下面から出ている)の大きさ")]
+    private float boxRayLength;
+
     private float jumpHoldTimer = 0f;
     private float ledgeJumpTimer = 0f;
 
     [Header("Air Movement")]
-    [SerializeField] private float airMoveSpeed; //空中でのmax移動速度
-    [SerializeField] private float airAcceleration; //max移動速度への加速度
-    [SerializeField] private float airDeceleration; //空気抵抗、慣性みたいなもの
+    [SerializeField]
+    [Tooltip("空中でのmax移動速度")]
+    private float airMoveSpeed;
+    [SerializeField]
+    [Tooltip("max移動速度への加速度")]
+    private float airAcceleration;
+    [SerializeField]
+    [Tooltip("空気抵抗、慣性みたいなもの")]
+    private float airDeceleration;
 
     [Header("Fast Fall")]
-    [SerializeField] private float fastFallSpeed; //急降下時の速度
-    [SerializeField, Range(0, 1)] private float slowDownFallMultiplier; //急降下キャンセル時の速度の落とし具合(0~1の値。1でそのままの速度)
+    [SerializeField]
+    [Tooltip("急降下時の速度")]
+    private float fastFallSpeed;
+    [SerializeField, Range(0, 1)]
+    [Tooltip("急降下キャンセル時の速度の落とし具合(0~1の値。1でそのままの速度)")]
+    private float slowDownFallMultiplier;
 
     [Header("Wall")]
-    [SerializeField] private float wallMoveSpeed; //壁での上下移動の速度
-    [SerializeField] private float wallDetachForce; //壁から離れるときに与える力の大きさ
-    [SerializeField] private float wallKickForce; //壁キック時に上向きに与える力の大きさ
-    [SerializeField] private float wallRayLength; //壁キックを受け入れるためのrayの長さ
-    [SerializeField, Range(0, 1)] private float detachWallMultiplier; //壁から離れるときのプレイヤーのy方向の速度の落とし具合(0~1の値。1でそのままの速度)
+    [SerializeField]
+    [Tooltip("壁での上下移動の速度")]
+    private float wallMoveSpeed;
+    [SerializeField]
+    [Tooltip("壁から離れるときに与える力の大きさ")]
+    private float wallDetachForce;
+    [SerializeField]
+    [Tooltip("壁キック時に上向きに与える力の大きさ")]
+    private float wallKickForce;
+    [SerializeField]
+    [Tooltip("壁キックを受け入れるためのrayの長さ")]
+    private float wallRayLength;
+    [SerializeField, Range(0, 1)]
+    [Tooltip("壁から離れるときのプレイヤーのy方向の速度の落とし具合(0~1の値。1でそのままの速度)")]
+    private float detachWallMultiplier;
 
     [Header("Ledge Climb")] 
-    [SerializeField] private float ledgeClimbUpSpeed; //崖のぼりの時に上向きに加える力の大きさ
-    [SerializeField] private float ledgeClimbForwardSpeed; //崖のぼりの時に横向きに加える力の大きさ
-    [SerializeField] private float ledgeJumpUpTime; //崖のぼりの時の上昇する時間
-    [SerializeField] private float ledgeJumpHorizontalTime; //崖のぼりの時の横向きに移動する時間
+    [SerializeField]
+    [Tooltip("崖のぼりの時に上向きに加える力の大きさ")]
+    private float ledgeClimbUpSpeed;
+    [SerializeField]
+    [Tooltip("崖のぼりの時に横向きに加える力の大きさ")]
+    private float ledgeClimbForwardSpeed;
+    [SerializeField]
+    [Tooltip("崖のぼりの時の上昇する時間")]
+    private float ledgeJumpUpTime;
+    [SerializeField]
+    [Tooltip("崖のぼりの時の横向きに移動する時間")]
+    private float ledgeJumpHorizontalTime; 
+
     private float ledgeClimbDuration;
 
     [Header("Ledge Jump")] 
-    [SerializeField] private float ledgeJumpPower; //崖のぼりキャンセル時に上向きに加える力の大きさ
-    [SerializeField] private float ledgeJumpHorizontalPower; //崖のぼりキャンセル時に横向きに加える力の大きさ
-    [SerializeField] private float ledgeJumpInputWindow; //ledgejumpの受け入れ時間
+    [SerializeField]
+    [Tooltip("崖のぼりキャンセル時に上向きに加える力の大きさ")]
+    private float ledgeJumpPower;
+    [SerializeField]
+    [Tooltip("崖のぼりキャンセル時に横向きに加える力の大きさ")]
+    private float ledgeJumpHorizontalPower;
+    [SerializeField]
+    [Tooltip("ledgejumpの受け入れ時間")]
+    private float ledgeJumpInputWindow; 
 
     [Header("Attack")]
-    [SerializeField] private float playerHp; //プレイヤーのHP
-    [SerializeField] private float attackRange; //攻撃範囲(円)の半径の大きさ
-    [SerializeField] private Vector2 attackPosition; //攻撃範囲(円)の中心位置
-    [SerializeField] private float playerAttackDamage; //プレイヤーが与えるダメージの大きさ
-    [SerializeField] private Vector2 playerGiveKnockBack; //プレイヤーが与えるノックバックの大きさ
-    [SerializeField] private float playerAttackInvincibleTime; //プレイヤーが与える無敵時間
+    [SerializeField]
+    [Tooltip("プレイヤーのHP")]
+    private float playerHp; 
+    [SerializeField]
+    [Tooltip("攻撃範囲(円)の半径の大きさ")]
+    private float attackRange; 
+    [SerializeField]
+    [Tooltip("攻撃範囲(円)の中心位置")]
+    private Vector2 attackPosition; 
+    [SerializeField]
+    [Tooltip("プレイヤーが与えるダメージの大きさ")]
+    private float playerAttackDamage; 
+    [SerializeField]
+    [Tooltip("プレイヤーが与えるノックバックの大きさ")]
+    private Vector2 playerGiveKnockBack; 
+    [SerializeField] 
+    [Tooltip("プレイヤーが与える無敵時間")]
+    private float playerAttackInvincibleTime; 
 
     [Header("Hurt")]
-    [SerializeField] private float hurtTime;
+    [SerializeField] 
+    [Tooltip("被弾の時間")]
+    private float hurtTime;
 
     [Header("Evasion")]
-    [SerializeField] private float evasionDistance;
-    [SerializeField] private float evasionSpeed;
+    [SerializeField] 
+    [Tooltip("回避の距離")]
+    private float evasionDistance;
+    [SerializeField] 
+    [Tooltip("回避の速度の大きさ")]
+    private float evasionSpeed;
 
     private int wallDirection = 0;
 
@@ -519,7 +587,7 @@ public class PlayerController : MonoBehaviour, IDamageReceiver
 
         hasAttacked = true;
 
-        Collider2D hit = Physics2D.OverlapCircle((Vector2)transform.position+attackPosition, attackRange, enemyLayer);
+        Collider2D hit = Physics2D.OverlapCircle(new Vector2(transform.position.x + attackPosition.x * moveInputX, transform.position.y + attackPosition.y), attackRange, enemyLayer);
 
         if (hit != null)
         {
@@ -531,7 +599,7 @@ public class PlayerController : MonoBehaviour, IDamageReceiver
     }
 
     private void OnDrawGizmosSelected()
-     { Gizmos.DrawWireSphere( (Vector2)transform.position+attackPosition, attackRange ); }
+     { Gizmos.DrawWireSphere( (Vector2)transform.position+attackPosition* moveInputX, attackRange ); }
     private void HandleGroundedMovement() //地面での左右移動
     {
         if (CurrentActionState == ActionState.Hurt)

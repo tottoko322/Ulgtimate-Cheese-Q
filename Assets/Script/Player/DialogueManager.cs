@@ -7,10 +7,16 @@ using Unity.VisualScripting;
 
 public class DialogueManager : MonoBehaviour
 {
+    [SerializeField] private InputActionAsset inputActions; //キーコンフィグ
     [SerializeField] private SignScript sS;
 
     [SerializeField] private RectTransform mainCharacter;
     [SerializeField] private RectTransform enemyCharacter;
+
+    [Tooltip("テキスト表示")]
+    public TMP_Text dialogueText;
+    [Tooltip("UI全体")]
+    public GameObject dialogueUI;
 
     [System.Serializable]
     public class DialogueEvent
@@ -20,23 +26,32 @@ public class DialogueManager : MonoBehaviour
         public bool[] isMainCharacter; // 主人公キャラかどうか (true:左, false:右)
     }
 
-    [SerializeField] private float nextLetterTime; //文字が出てくる時間(値が小さいと早い)
+    [Header("Sprite")]
+    [Tooltip("主人公キャラの画像")]
+    public Image MainCharacterImage;
+    [Tooltip("敵キャラの画像")]
+    public Image EnemyCharacterImage;
+
+    [Header("Letter")]
+    [SerializeField] 
+    [Tooltip("文字が出てくる時間(値が小さいと早い)")]
+    private float nextLetterTime;
 
     [Header("AppearanceNotDialogue")]
-    [SerializeField] private Color tint = Color.white; //相手が話しているときの自分の色
-    [SerializeField, Range(0f,1f)] private float opacity; //相手が話しているときの自分の透明度
-
-    [Header("Sprite")]
-    public Image MainCharacterImage;  // 主人公キャラの画像
-    public Image EnemyCharacterImage; // 敵キャラの画像
+    [SerializeField] 
+    [Tooltip("相手が話しているときの自分の色")]
+    private Color tint = Color.white;
+    [SerializeField, Range(0f,1f)] 
+    [Tooltip("相手が話しているときの自分の透明度")]
+    private float opacity;
 
     [Header("PositionInDialogue")]
-    [SerializeField] private float xPosition; //話すときどれくらいx座標が増えるか
-    [SerializeField] private float yPosition; //話すときどれくらいy座標が増えるか
-
-
-    public TMP_Text dialogueText;  // テキスト表示
-    public GameObject dialogueUI; // UI全体
+    [SerializeField] 
+    [Tooltip("話すときどれくらいx座標が増えるか")]
+    private float xPosition;
+    [SerializeField] 
+    [Tooltip("話すときどれくらいy座標が増えるか")]
+    private float yPosition;
 
     public DialogueEvent[] dialogueEvents; // 会話データ
     private int currentDialogueIndex = 0; // 現在の会話イベント
@@ -47,7 +62,6 @@ public class DialogueManager : MonoBehaviour
     private Vector2 beginningEnemyPosition;
     private Vector2 beginningMainPosition;
 
-    [SerializeField] private InputActionAsset inputActions; //キーコンフィグ
     private InputActionMap keyControl;
 
     private InputAction startDialogue;

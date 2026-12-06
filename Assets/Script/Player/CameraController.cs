@@ -3,23 +3,30 @@ using UnityEngine.InputSystem;
 
 public class CameraController : MonoBehaviour
 {
-    [Header("Target")]
+    [SerializeField] private InputActionAsset inputActions; //キーコンフィグ
     [SerializeField] private Transform Player;
 
     [Header("Look Ahead")]
-    [SerializeField] private float horizontalLookAhead; //x方向の先読み
-    [SerializeField] private float verticalLookAhead; //y方向の先読み
+    [SerializeField] 
+    [Tooltip("x方向の先読み")]
+    private float horizontalLookAhead;
+    [SerializeField] 
+    [Tooltip("y方向の先読み")]
+    private float verticalLookAhead;
 
     [Header("Camera Movement")]
-    [SerializeField] private float horizontalSmoothTime; //横方向のカメラの追尾する時間(値が小さいと早く追尾)
-    [SerializeField] private float verticalSmoothTime; //縦方向のカメラの追尾する時間
+    [SerializeField] 
+    [Tooltip("横方向のカメラの追尾する時間(値が小さいと早く追尾)")]
+    private float horizontalSmoothTime;
+    [SerializeField] 
+    [Tooltip("縦方向のカメラの追尾する時間")]
+    private float verticalSmoothTime;
 
     private Vector3 cameraPosition;
     private Vector3 lookAhead;
     private float horizontalVelocity;
     private float verticalVelocity;
 
-    [SerializeField] private InputActionAsset inputActions; //キーコンフィグ
     private InputActionMap keyControl;
 
     private InputAction moveRightCamera;

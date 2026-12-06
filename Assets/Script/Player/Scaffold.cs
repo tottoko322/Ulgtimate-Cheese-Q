@@ -4,29 +4,54 @@ using UnityEngine;
 
 public class Scaffold : MonoBehaviour
 {
-    GameObject Player;
     SpriteRenderer activeScaffold;
 
-    [SerializeField] Sprite movePavementOn;
-    [SerializeField] Sprite movePavementOff;
+    [SerializeField] 
+    [Tooltip("移動時のスプライト")]
+    Sprite movePavementOn;
+    [SerializeField] 
+    [Tooltip("停止時のスプライト")]
+    Sprite movePavementOff;
 
-    [SerializeField] private bool isPassive;
-    [SerializeField] private bool isCircularOrbit;
-    [SerializeField] private bool startRightMove; //初め、右向き(または右回転)に移動する
+    [SerializeField]
+    [Tooltip("プレイヤーが乗ったら動くor自動に動く")]
+    private bool isPassive;
+    [SerializeField] 
+    [Tooltip("円軌道or直線軌道")]
+    private bool isCircularOrbit;
+    [SerializeField] 
+    [Tooltip("初め、右向き(または右回転)に移動する")]
+    private bool startRightMove;
 
     [Header("PassiveScaffold")]
-    [SerializeField] private float timeUntilMove;
-    [SerializeField] private Vector2 destination;
+    [SerializeField] 
+    [Tooltip("プレイヤーが足場に乗った(離れた)後、動き始めるまでの時間")]
+    private float timeUntilMove;
+    [SerializeField] 
+    [Tooltip("プレイヤーが足場に乗った後、向かう目的地")]
+    private Vector2 destination;
 
     [Header("CircularOrbit")] //円軌道の変数
-    [SerializeField] private Vector2 center; //円軌道の中心の座標
-    [SerializeField] private float radius; //半径の大きさ
-    [SerializeField] private float rotationSpeed; //回転するスピード
+    [SerializeField] 
+    [Tooltip("円軌道の中心の座標")]
+    private Vector2 center;
+    [SerializeField] 
+    [Tooltip("半径の大きさ")]
+    private float radius; 
+    [SerializeField] 
+    [Tooltip("回転するスピード")]
+    private float rotationSpeed; 
 
     [Header("StraightOrbit")] //直線軌道の変数
-    [SerializeField] private float horizontalDistance; //横方向の移動距離
-    [SerializeField] private float verticalDistance; //縦方向の移動距離
-    [SerializeField] private float moveSpeed; //直線移動する際のスピード
+    [SerializeField] 
+    [Tooltip("横方向の移動距離")]
+    private float horizontalDistance; 
+    [SerializeField] 
+    [Tooltip("縦方向の移動距離")]
+    private float verticalDistance; 
+    [SerializeField] 
+    [Tooltip("直線移動する際のスピード")]
+    private float moveSpeed; 
 
     private bool isBack;
     private bool movePassiveScaffold;
