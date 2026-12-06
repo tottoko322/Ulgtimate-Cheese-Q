@@ -422,10 +422,15 @@ public class PlayerController : MonoBehaviour, IDamageReceiver
             anim.SetBool("Wall", true);
             anim.SetBool("WallRun", false);
         }
-        else if (moveInput.y != 0 && CurrentLocomotionState == LocomotionState.WallCling)
+        else if (moveInput.y > 0 && CurrentLocomotionState == LocomotionState.WallCling)
         {
-            transform.localScale = new Vector3(-wallDirection, moveInput.y, 1);
+            transform.localScale = new Vector3(-wallDirection, 1, 1);
             anim.SetBool("WallRun", true);
+        }
+        else if (moveInput.y < 0 && CurrentLocomotionState == LocomotionState.WallCling)
+        {
+            transform.localScale = new Vector3(-wallDirection, 1, 1);
+            anim.SetBool("WallSlide", true);
         }
         else
         {
@@ -433,7 +438,7 @@ public class PlayerController : MonoBehaviour, IDamageReceiver
             anim.SetBool("Wall", false);
         }
 
-        //ジャンプ
+        //ジャンプ後、落下
         if (rb.linearVelocityY > 0 && CurrentLocomotionState == LocomotionState.Airborne)
         {
             anim.SetBool("Jump", true);
@@ -442,9 +447,7 @@ public class PlayerController : MonoBehaviour, IDamageReceiver
         }
         else if (rb.linearVelocityY <= 0 && CurrentLocomotionState == LocomotionState.Airborne && (!isAtLeftLedge && !isAtRightLedge))
         {
-            //transform.localScale = new Vector3(moveInput.x, 1, 1);
             anim.SetBool("Fall", true);
-            //Debug.Log("Fall");
         }
         else
         {
