@@ -2,6 +2,8 @@ using UnityEngine;
 
 public class Damageable : MonoBehaviour
 {
+    [Tooltip("受け付ける攻撃。通常はAll、3段目だけ有効にする場合はThirdを指定します。")]
+    [SerializeField] private AttackStageMask acceptedAttackStages = AttackStageMask.All;
 
     private float invincibleTimer;
     private IDamageReceiver receiver;
@@ -26,7 +28,13 @@ public class Damageable : MonoBehaviour
 
     public void TakeDamage(float damage, Vector2 knockBack, float invincibleTime)
     {
-        if (!isActiveAndEnabled || receiver == null || invincibleTimer > 0f)
+        TakeDamage(damage, knockBack, invincibleTime, AttackStage.Normal);
+    }
+
+    public void TakeDamage(float damage, Vector2 knockBack, float invincibleTime, AttackStage stage)
+    {
+        if (!isActiveAndEnabled || receiver == null || invincibleTimer > 0f
+            || !acceptedAttackStages.Allows(stage))
         {
             return;
         }
