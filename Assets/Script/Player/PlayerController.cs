@@ -25,6 +25,7 @@ public class PlayerController : MonoBehaviour, IDamageReceiver
     public ActionState CurrentActionState { get; private set; } = ActionState.Nomal;
 
     [SerializeField] private InputActionAsset inputActions;
+    [SerializeField] private DialogueManager DiaMana;
     [SerializeField] private LayerMask groundLayer;
     [SerializeField] private LayerMask climbableWallLayer;
     [SerializeField] private LayerMask enemyLayer;
@@ -274,7 +275,7 @@ public class PlayerController : MonoBehaviour, IDamageReceiver
 
     private void ReadInput() //入力取得
     {
-        if (CurrentActionState == ActionState.Dead || CurrentActionState == ActionState.Hurt || isEvasion) //死亡orノックバックor回避中で入力できない
+        if (CurrentActionState == ActionState.Dead || CurrentActionState == ActionState.Hurt || isEvasion || DiaMana.isDialogue) //死亡orノックバックor回避中で入力できない
         {
             return;
         }

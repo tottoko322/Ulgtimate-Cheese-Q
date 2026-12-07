@@ -2,12 +2,22 @@ using UnityEngine;
 
 public class SignScript : MonoBehaviour
 {
+    public bool storyDialogue;
+    public bool beginDialogueAfterInFrontOfSign;
     public bool isFrontSign;
+    public bool startDialogueAfterBotton;
+
     private void OnTriggerEnter2D(Collider2D collision)
     {
         if (collision.CompareTag("Player"))
         {
-            isFrontSign = true;
+            if (beginDialogueAfterInFrontOfSign)
+            {
+                isFrontSign = true;
+
+                return;
+            }
+            startDialogueAfterBotton = true;
             Debug.Log("看板に接触");
         }
     }
@@ -16,9 +26,14 @@ public class SignScript : MonoBehaviour
     {
         if (collision.CompareTag("Player"))
         {
-            isFrontSign = false;
+            if (beginDialogueAfterInFrontOfSign)
+            {
+                isFrontSign = false;
+
+                return;
+            }
+            startDialogueAfterBotton = false;
             Debug.Log("看板から離れる");
         }
     }
 }
-

@@ -4,6 +4,7 @@ using UnityEngine.InputSystem;
 public class CameraController : MonoBehaviour
 {
     [SerializeField] private InputActionAsset inputActions; //キーコンフィグ
+    [SerializeField] private DialogueManager DiaMana;
     [SerializeField] private Transform Player;
 
     [Header("Look Ahead")]
@@ -55,6 +56,11 @@ public class CameraController : MonoBehaviour
 
     private void CameraReadInput() //WASDキー
     {
+        if (DiaMana.isDialogue)
+        {
+            return;
+        }
+
         lookAhead = Vector3.zero;
 
         if (moveRightCamera.IsPressed())

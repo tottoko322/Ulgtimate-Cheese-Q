@@ -58,7 +58,7 @@ public class DialogueManager : MonoBehaviour
     private int currentSentenceIndex = 0; // 現在のセリフ
     private bool isTyping = false; // 文字表示中フラグ
 
-    private bool isDialogue; //会話中
+    public bool isDialogue; //会話中
     private Vector2 beginningEnemyPosition;
     private Vector2 beginningMainPosition;
 
@@ -81,7 +81,7 @@ public class DialogueManager : MonoBehaviour
 
     void Update()
     {
-        if (sS.isFrontSign && !isDialogue)
+        if (sS.startDialogueAfterBotton && !isDialogue)
         {
             if (startDialogue.WasPressedThisFrame())
             {
@@ -97,6 +97,19 @@ public class DialogueManager : MonoBehaviour
             }
             NextSentence();
             Debug.Log("次の会話");
+        }
+
+        if (sS.storyDialogue)
+        {
+            StartDialogue();
+
+            sS.storyDialogue = false;
+        }
+        else if (sS.isFrontSign)
+        {
+            StartDialogue();
+
+            sS.isFrontSign = false;
         }
     }
 
@@ -200,6 +213,5 @@ public class DialogueManager : MonoBehaviour
     {
         dialogueUI.SetActive(false);
         isDialogue = false;
-        
     }
 }

@@ -222,7 +222,7 @@ AnimatorStateMachine:
     m_Position: {x: 700, y: 440, z: 0}
   - serializedVersion: 1
     m_State: {fileID: 6984308547160171804}
-    m_Position: {x: 580, y: 160, z: 0}
+    m_Position: {x: 560, y: 160, z: 0}
   - serializedVersion: 1
     m_State: {fileID: -3398091005295194110}
     m_Position: {x: 660, y: 310, z: 0}
@@ -237,7 +237,7 @@ AnimatorStateMachine:
     m_Position: {x: -240, y: 60, z: 0}
   - serializedVersion: 1
     m_State: {fileID: 4546049072596695009}
-    m_Position: {x: 700, y: 100, z: 0}
+    m_Position: {x: 650, y: 100, z: 0}
   m_ChildStateMachines: []
   m_AnyStateTransitions: []
   m_EntryTransitions: []
@@ -530,9 +530,6 @@ AnimatorStateTransition:
   m_PrefabAsset: {fileID: 0}
   m_Name: 
   m_Conditions:
-  - m_ConditionMode: 2
-    m_ConditionEvent: Run
-    m_EventTreshold: 0
   - m_ConditionMode: 2
     m_ConditionEvent: Wall
     m_EventTreshold: 0
