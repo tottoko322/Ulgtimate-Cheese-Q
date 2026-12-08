@@ -5,6 +5,7 @@ public class EnemyController : MonoBehaviour, IDamageReceiver
 {
     [Header("Componentなどの取得(変更非推奨)")]
     [SerializeField] EnemyData dataofenemy;
+    [SerializeField] EnemyAttack enemyattacks;
     [SerializeField] Transform playertransform;
     [SerializeField] private Rigidbody2D enemyrb;
     //private SpriteRenderer sr;
@@ -12,13 +13,13 @@ public class EnemyController : MonoBehaviour, IDamageReceiver
     [SerializeField] LayerMask playerLayer;
 
     [Header("状態確認(変更非推奨)")]
-    [SerializeField] private EnemyStatusBox EnemyCurrentStatus;
+    public EnemyStatusBox EnemyCurrentStatus{get; private set;}
     [SerializeField] private EnemyStatusBox EnemyLatestStatu;
     [SerializeField] private float currentHP;
 
 
     //全体制御。
-    private enum EnemyStatusBox
+    public enum EnemyStatusBox
     {
         Stay,
         Detect,
@@ -278,6 +279,19 @@ public class EnemyController : MonoBehaviour, IDamageReceiver
     {
         if(EnemyCurrentStatus == EnemyStatusBox.Attack)
         {
+            switch (dataofenemy.EnemyCurrentColor)
+            {
+                case EnemyData.EnemyColor.Red:
+                    break;
+                case EnemyData.EnemyColor.Blue:
+                    enemyattacks.BlueAttack();
+                    return;
+                case EnemyData.EnemyColor.Yellow:
+                    break;
+                default:
+                    break;
+            }
+
             if(passTimeAfterAttackHit < dataofenemy.enemyHitTime)
             {
                 passTimeAfterAttackHit += Time.deltaTime;
@@ -300,10 +314,8 @@ public class EnemyController : MonoBehaviour, IDamageReceiver
                     }
                 }
             }
-            
             else
             {
-                
                 hasHitedEnemyAttack = true;
             }
         }

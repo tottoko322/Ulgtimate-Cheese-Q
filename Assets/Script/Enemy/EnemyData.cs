@@ -2,8 +2,16 @@ using UnityEngine;
 
 public class EnemyData : MonoBehaviour
 {
-    //能力値
+    //Enemyの種類。
+    public enum EnemyColor
+    {
+        Red,
+        Blue,
+        Yellow
+    }
+    //能力値。
     [Header("能力値。基本的に固定値")]
+    public EnemyColor EnemyCurrentColor{get; private set;}
     public float enemyHp;
     public float enemySpeed;
     public float enemyAttack;
@@ -20,7 +28,7 @@ public class EnemyData : MonoBehaviour
     [Header("クールタイム")]
     public float enemyCooltime;
 
-    //アニメーション設定
+    //アニメーション設定。
     [Header("アニメーション時間をそのまま入れる")]
     public float enemyDetectAnimationTime;
     public float enemyAttackAnimationTime;
@@ -29,10 +37,6 @@ public class EnemyData : MonoBehaviour
     [Header("攻撃アニメーション時の力の調整")]
     public Vector2[] enemyAttackActionForce;
     public float[] enemyAttackActionInterval;
-    [Header("出現オブジェクト設定")]
-    public GameObject[] enemyAttackObj;
-    public Vector3[] enemyObjPopPosition;
-    public float enemyObjPopTiming;
 
 
     //public float enemyFixedTimeAttack;

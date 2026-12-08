@@ -3,11 +3,20 @@ using UnityEngine;
 
 public class EnemyAttack : MonoBehaviour
 {
+    [Header("Component取得")]
     [SerializeField] Transform playerTR;
+    [SerializeField] EnemyController enemycontrs;
+
     [Header("出現オブジェクト設定")]
     public GameObject[] enemyAttackObj;
     public Vector3[] enemyObjPopOffsetFromPlayer;
     public float[] enemyObjPopTiming;
+
+
+    public void RedAttack()
+    {
+        
+    }
 
     public void BlueAttack()
     {
@@ -28,9 +37,19 @@ public class EnemyAttack : MonoBehaviour
         }
     }
 
+    public void YellowAttack()
+    {
+        
+    }
+
+
     IEnumerator PopTiming(float duration, int index)
     {
         yield return new WaitForSeconds(duration);
+        if(enemycontrs.EnemyCurrentStatus != EnemyController.EnemyStatusBox.Attack)
+        {
+            yield break;
+        }
         Instantiate(enemyAttackObj[index],playerTR.position + enemyObjPopOffsetFromPlayer[index],Quaternion.identity);
     }
 }
