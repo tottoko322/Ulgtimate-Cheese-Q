@@ -158,7 +158,8 @@ public class EnemyController : MonoBehaviour, IDamageReceiver
                     attackActionTime = 0f;
                     passTimeAfterAttackFixed = 0f;
                     passTimeAfterAttackCool = 0f;
-                    passTimeAfterAttackHit = 0;
+                    passTimeAfterAttackHit = 0f;
+                    enemyattacks.InitializeAttack();
                     /*viewAttackSpriteNumber = 0;
                     viewTimeAttackSprite = 0f;
                     attackActionPhase = -1;//初回のアクションを起こすため
