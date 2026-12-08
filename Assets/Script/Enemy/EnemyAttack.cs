@@ -1,6 +1,6 @@
 using UnityEngine;
 
-public class EnemyAttack : MonoBehaviour
+public class EnemyBlueAttack : MonoBehaviour
 {
     [Header("Component取得")]
     [SerializeField] Transform playerTR;
@@ -25,11 +25,6 @@ public class EnemyAttack : MonoBehaviour
         {
             enemycontrs = GetComponent<EnemyController>();
         }*/
-    }
-
-    public void RedAttack()
-    {
-        
     }
 
     public void BlueAttack()
@@ -72,11 +67,6 @@ public class EnemyAttack : MonoBehaviour
         {
             StartCoroutine(PopTiming(enemyObjPopTiming[i],i));
         }*/
-    }
-
-    public void YellowAttack()
-    {
-        
     }
 
     public void InitializeAttack()

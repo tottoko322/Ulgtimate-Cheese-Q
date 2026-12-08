@@ -5,7 +5,7 @@ public class EnemyController : MonoBehaviour, IDamageReceiver
 {
     [Header("Componentなどの取得(変更非推奨)")]
     [SerializeField] EnemyData dataofenemy;
-    [SerializeField] EnemyAttack enemyattacks;
+    [SerializeField] EnemyBlueAttack enemyattacks;
     [SerializeField] Transform playertransform;
     [SerializeField] private Rigidbody2D enemyrb;
     //private SpriteRenderer sr;
