@@ -5,7 +5,7 @@ public class EnemyController : MonoBehaviour, IDamageReceiver
 {
     [Header("Componentなどの取得(変更非推奨)")]
     [SerializeField] EnemyData dataofenemy;
-    [SerializeField] EnemyBlueAttack enemyattacks;
+    [SerializeField] EnemyBlueAttack enemyblueattacks;
     [SerializeField] Transform playertransform;
     [SerializeField] private Rigidbody2D enemyrb;
     //private SpriteRenderer sr;
@@ -159,7 +159,10 @@ public class EnemyController : MonoBehaviour, IDamageReceiver
                     passTimeAfterAttackFixed = 0f;
                     passTimeAfterAttackCool = 0f;
                     passTimeAfterAttackHit = 0f;
-                    enemyattacks.InitializeAttack();
+                    if(enemyblueattacks != null)
+                    {
+                        enemyblueattacks.InitializeAttack();
+                    }
                     /*viewAttackSpriteNumber = 0;
                     viewTimeAttackSprite = 0f;
                     attackActionPhase = -1;//初回のアクションを起こすため
@@ -285,7 +288,11 @@ public class EnemyController : MonoBehaviour, IDamageReceiver
                 case EnemyData.EnemyColor.Red:
                     break;
                 case EnemyData.EnemyColor.Blue:
-                    enemyattacks.BlueAttack();
+                    if (enemyblueattacks == null)
+                    {
+                        Debug.Log("青敵の攻撃スクリプトが設定されていません");
+                    }
+                    enemyblueattacks.BlueAttack();
                     return;
                 case EnemyData.EnemyColor.Yellow:
                     break;
