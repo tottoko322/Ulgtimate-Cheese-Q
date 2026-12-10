@@ -11,39 +11,39 @@ public class EnemyData : MonoBehaviour
     }
     //能力値。
     [Header("能力値。基本的に固定値")]
-    public EnemyColor EnemyCurrentColor{get; private set;}
-    public float enemyHp{get; private set;}
-    public float enemySpeed{get; private set;}
-    public float enemyAttack{get; private set;}
-    public Vector2 enemyGiveKnockBack{get; private set;}
-    public float enemyAttackInvincibleTime{get; private set;}
+    public EnemyColor EnemyCurrentColor;
+    public float enemyHp;
+    public float enemySpeed;
+    public float enemyAttack;
+    public Vector2 enemyGiveKnockBack;
+    public float enemyAttackInvincibleTime;
     [Header("行動決定のための範囲設定")]
-    public float enemySearchRange{get; private set;}
-    public float enemyChaseRange{get; private set;}
-    public float enemyAttackRange{get; private set;}
+    public float enemySearchRange;
+    public float enemyChaseRange;
+    public float enemyAttackRange;
     [Header("攻撃の当たり判定")]
-    public float enemyHitRange{get; private set;}
-    public float enemyHitAngle{get; private set;}
-    public float enemyHitTime{get; private set;}
+    public float enemyHitRange;
+    public float enemyHitAngle;
+    public float enemyHitTime;
     [Header("クールタイム")]
-    public float enemyCooltime{get; private set;}
+    public float enemyCooltime;
 
     //Attack()用.
     [Header("出現オブジェクト設定")]
-    public GameObject[] enemyAttackObj{get; private set;}
-    public Vector3[] enemyObjPopOffsetFromPlayer{get; private set;}
-    public Vector3[] enemyObjPopOffsetFromEnemy{get; private set;}
-    public float enemyObjPopTiming{get; private set;}
+    public GameObject[] enemyAttackObj;
+    public Vector3[] enemyObjPopOffsetFromPlayer;
+    public Vector3[] enemyObjPopOffsetFromEnemy;
+    public float enemyObjPopTiming;
 
     //アニメーション設定。
     [Header("アニメーション時間をそのまま入れる")]
-    public float enemyDetectAnimationTime{get; private set;}
-    public float enemyAttackAnimationTime{get; private set;}
-    public float enemyHurtAnimationTime{get; private set;}
-    public float enemyDeadAnimationTime{get; private set;}
+    public float enemyDetectAnimationTime;
+    public float enemyAttackAnimationTime;
+    public float enemyHurtAnimationTime;
+    public float enemyDeadAnimationTime;
     [Header("攻撃アニメーション時の力の調整")]
-    public Vector2[] enemyAttackActionForce{get; private set;}
-    public float[] enemyAttackActionInterval{get; private set;}
+    public Vector2[] enemyAttackActionForce;
+    public float[] enemyAttackActionInterval;
 
 
     //public float enemyFixedTimeAttack;
