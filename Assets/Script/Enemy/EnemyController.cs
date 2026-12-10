@@ -5,7 +5,6 @@ public class EnemyController : MonoBehaviour, IDamageReceiver
 {
     [Header("Componentなどの取得(変更非推奨)")]
     [SerializeField] EnemyData dataofenemy;
-    [SerializeField] EnemyBlueAttack enemyblueattacks;
     [SerializeField] Transform playertransform;
     [SerializeField] private Rigidbody2D enemyrb;
     //private SpriteRenderer sr;
@@ -35,7 +34,7 @@ public class EnemyController : MonoBehaviour, IDamageReceiver
     private float distanceY;
     private float passTimeAfterDetect;
 
-    //攻撃制御。
+    //攻撃制御.
     private bool isInCoolTime;
     public bool hasHitedEnemyAttack;
     private int adjustFace=-1;//1or-1。
@@ -44,6 +43,9 @@ public class EnemyController : MonoBehaviour, IDamageReceiver
     private float passTimeAfterAttackFixed;
     private float passTimeAfterAttackCool;
     private float passTimeAfterAttackHit;
+    //BlueAttack().
+    private float passTimeAfterAttackGenarate;
+    private bool hadGenerate = false;
 
     //被弾死亡制御。
     private float passTimeAfterHurtFixed;
@@ -92,7 +94,13 @@ public class EnemyController : MonoBehaviour, IDamageReceiver
         hasHitedEnemyAttack = false;
         if(dataofenemy.enemyAttackActionForce.Length != dataofenemy.enemyAttackActionInterval.Length)
         {
-            Debug.Log("Check EnemyData on Enemy.");
+            Debug.LogWarning("EnemyDataのAttackActionに関する配列の要素数が一致していません");
+        }
+        if(playertransform == null)
+        {
+            GameObject Player= GameObject.FindWithTag("Player");
+            playertransform = Player.transform;
+            Debug.Log("PlayerのTransformを自動取得しました");
         }
     }
     void Update()
@@ -151,18 +159,7 @@ public class EnemyController : MonoBehaviour, IDamageReceiver
                 {
                     enemyrb.linearVelocityX = 0f;
                     EnemyCurrentStatus = EnemyStatusBox.Attack;
-                    isInCoolTime = true;
-                    canChangeStatus = false;
-                    hasHitedEnemyAttack = false;
-                    attackActionPhase = -1;
-                    attackActionTime = 0f;
-                    passTimeAfterAttackFixed = 0f;
-                    passTimeAfterAttackCool = 0f;
-                    passTimeAfterAttackHit = 0f;
-                    if(enemyblueattacks != null)
-                    {
-                        enemyblueattacks.InitializeAttack();
-                    }
+                    InitializeAttack();
                     /*viewAttackSpriteNumber = 0;
                     viewTimeAttackSprite = 0f;
                     attackActionPhase = -1;//初回のアクションを起こすため
@@ -235,6 +232,8 @@ public class EnemyController : MonoBehaviour, IDamageReceiver
             };
             enemyanim.SetTrigger(enemyAnimationTrigger);
             EnemyLatestStatu = EnemyCurrentStatus;
+            Debug.Log(enemyAnimationTrigger);
+            Debug.Log("AnimationのSetTriggerが上記に変更されました");
         }
     }
     void ChasePlayer()
@@ -288,11 +287,7 @@ public class EnemyController : MonoBehaviour, IDamageReceiver
                 case EnemyData.EnemyColor.Red:
                     break;
                 case EnemyData.EnemyColor.Blue:
-                    if (enemyblueattacks == null)
-                    {
-                        Debug.Log("青敵の攻撃スクリプトが設定されていません");
-                    }
-                    enemyblueattacks.BlueAttack();
+                    BlueAttack();
                     return;
                 case EnemyData.EnemyColor.Yellow:
                     break;
@@ -363,6 +358,52 @@ public class EnemyController : MonoBehaviour, IDamageReceiver
             /*viewHurtSpriteNumber = 0;
             viewTimeHurtSprite = 0f;*/
             canChangeStatus = false;
+        }
+    }
+
+    //Attack()の各種メソッド.
+    void InitializeAttack()
+    {
+        isInCoolTime = true;
+        canChangeStatus = false;
+        hasHitedEnemyAttack = false;
+        attackActionPhase = -1;
+        attackActionTime = 0f;
+        passTimeAfterAttackFixed = 0f;
+        passTimeAfterAttackCool = 0f;
+        passTimeAfterAttackHit = 0f;
+        passTimeAfterAttackGenarate = 0f;
+        hadGenerate= false;
+    }
+    void BlueAttack()
+    {
+        if(dataofenemy.enemyAttackObj == null || dataofenemy.enemyObjPopOffsetFromPlayer == null)
+        {
+            Debug.LogWarning("EnemyAttackの出現オブジェクト設定を見直して下さい");
+            return;
+        }
+        if(dataofenemy.enemyAttackObj.Length != dataofenemy.enemyObjPopOffsetFromPlayer.Length /*|| enemyObjPopOffsetFromPlayer.Length != enemyObjPopTiming.Length*/)
+        {
+            Debug.LogWarning("EnemyAttackで要素数の不一致が起きています");
+            return;
+        }
+        if(playertransform == null)
+        {
+            Debug.LogWarning("Playerのレイヤー設定を確認して下さい");
+            return;
+        }
+        if(hadGenerate)return;
+
+        passTimeAfterAttackGenarate += Time.deltaTime;
+
+        if(passTimeAfterAttackGenarate >= dataofenemy.enemyObjPopTiming)
+        {
+            for(int i = 0; i < dataofenemy.enemyAttackObj.Length; i++)
+            {
+                Instantiate(dataofenemy.enemyAttackObj[i],playertransform.position + dataofenemy.enemyObjPopOffsetFromPlayer[i],Quaternion.identity);
+            }
+            hadGenerate = true;
+            passTimeAfterAttackGenarate = 0f;
         }
     }
 
