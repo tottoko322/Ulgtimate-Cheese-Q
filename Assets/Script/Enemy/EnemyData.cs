@@ -32,6 +32,7 @@ public class EnemyData : MonoBehaviour
     [Header("出現オブジェクト設定")]
     public GameObject[] enemyAttackObj{get; private set;}
     public Vector3[] enemyObjPopOffsetFromPlayer{get; private set;}
+    public Vector3[] enemyObjPopOffsetFromEnemy{get; private set;}
     public float enemyObjPopTiming{get; private set;}
 
     //アニメーション設定。

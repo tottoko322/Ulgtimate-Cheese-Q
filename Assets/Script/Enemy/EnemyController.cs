@@ -94,7 +94,7 @@ public class EnemyController : MonoBehaviour, IDamageReceiver
         hasHitedEnemyAttack = false;
         if(dataofenemy.enemyAttackActionForce.Length != dataofenemy.enemyAttackActionInterval.Length)
         {
-            Debug.LogWarning("EnemyDataのAttackActionに関する配列の要素数が一致していません");
+            Debug.LogWarning("EnemyDataの攻撃アニメーション時の力の調整で要素数不一致が起きています");
         }
         if(playertransform == null)
         {
@@ -290,6 +290,7 @@ public class EnemyController : MonoBehaviour, IDamageReceiver
                     BlueAttack();
                     return;
                 case EnemyData.EnemyColor.Yellow:
+                    YellowAttack();
                     break;
                 default:
                     break;
@@ -384,12 +385,12 @@ public class EnemyController : MonoBehaviour, IDamageReceiver
         }
         if(dataofenemy.enemyAttackObj.Length != dataofenemy.enemyObjPopOffsetFromPlayer.Length /*|| enemyObjPopOffsetFromPlayer.Length != enemyObjPopTiming.Length*/)
         {
-            Debug.LogWarning("EnemyAttackで要素数の不一致が起きています");
+            Debug.LogWarning("EnemyDataの出現オブジェクト設定で要素数の不一致が起きています");
             return;
         }
         if(playertransform == null)
         {
-            Debug.LogWarning("Playerのレイヤー設定を確認して下さい");
+            Debug.LogWarning("PlayerのLayerを確認して下さい");
             return;
         }
         if(hadGenerate)return;
@@ -401,6 +402,37 @@ public class EnemyController : MonoBehaviour, IDamageReceiver
             for(int i = 0; i < dataofenemy.enemyAttackObj.Length; i++)
             {
                 Instantiate(dataofenemy.enemyAttackObj[i],playertransform.position + dataofenemy.enemyObjPopOffsetFromPlayer[i],Quaternion.identity);
+            }
+            hadGenerate = true;
+            passTimeAfterAttackGenarate = 0f;
+        }
+    }
+    void YellowAttack()//Blueとは、Offsetのみが違う.
+    {
+        if(dataofenemy.enemyAttackObj == null || dataofenemy.enemyObjPopOffsetFromEnemy == null)
+        {
+            Debug.LogWarning("EnemyDataの出現オブジェクト設定を見直して下さい");
+            return;
+        }
+        if(dataofenemy.enemyAttackObj.Length != dataofenemy.enemyObjPopOffsetFromEnemy.Length)
+        {
+            Debug.LogWarning("EnemyDataの出現オブジェクト設定で要素数の不一致が起きています");
+            return;
+        }
+        if(playertransform == null)
+        {
+            Debug.LogWarning("PlayerのLayerを確認して下さい");
+            return;
+        }
+        if(hadGenerate)return;
+
+        passTimeAfterAttackGenarate += Time.deltaTime;
+
+        if(passTimeAfterAttackGenarate >= dataofenemy.enemyObjPopTiming)
+        {
+            for(int i = 0; i < dataofenemy.enemyAttackObj.Length; i++)
+            {
+                Instantiate(dataofenemy.enemyAttackObj[i],playertransform.position + dataofenemy.enemyObjPopOffsetFromEnemy[i],Quaternion.identity);
             }
             hadGenerate = true;
             passTimeAfterAttackGenarate = 0f;
