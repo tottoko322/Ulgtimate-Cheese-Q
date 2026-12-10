@@ -43,7 +43,7 @@ public class EnemyController : MonoBehaviour, IDamageReceiver
     private float passTimeAfterAttackFixed;
     private float passTimeAfterAttackCool;
     private float passTimeAfterAttackHit;
-    //BlueAttack().
+    //BlueAttack(),YellowAttack().
     private float passTimeAfterAttackGenarate;
     private bool hadGenerate = false;
 
@@ -285,42 +285,17 @@ public class EnemyController : MonoBehaviour, IDamageReceiver
             switch (dataofenemy.EnemyCurrentColor)
             {
                 case EnemyData.EnemyColor.Red:
-                    break;
+                    DebugAttack();
+                    return;
                 case EnemyData.EnemyColor.Blue:
                     BlueAttack();
                     return;
                 case EnemyData.EnemyColor.Yellow:
                     YellowAttack();
-                    break;
+                    return;
                 default:
-                    break;
-            }
-
-            if(passTimeAfterAttackHit < dataofenemy.enemyHitTime)
-            {
-                passTimeAfterAttackHit += Time.deltaTime;
-            }
-            else if(!hasHitedEnemyAttack)
-            {
-                Collider2D hit = Physics2D.OverlapCircle(transform.position,dataofenemy.enemyHitRange,playerLayer);
-                distanceX = playertransform.position.x - transform.position.x;
-                if(hit != null && Vector2.Angle(transform.right,playertransform.position - transform.position) <= dataofenemy.enemyHitAngle)
-                {
-                    hasHitedEnemyAttack = true;
-                }
-                if(hasHitedEnemyAttack)
-                {
-                    Damageable target = hit.GetComponentInParent<Damageable>();
-                    if(target != null)
-                    {
-                        target.TakeDamage(dataofenemy.enemyAttack, dataofenemy.enemyGiveKnockBack*new Vector2(adjustFace,1),dataofenemy.enemyAttackInvincibleTime);
-                        Debug.Log("AttackSuccsess");
-                    }
-                }
-            }
-            else
-            {
-                hasHitedEnemyAttack = true;
+                    DebugAttack();
+                    return;
             }
         }
     }
@@ -375,6 +350,11 @@ public class EnemyController : MonoBehaviour, IDamageReceiver
         passTimeAfterAttackHit = 0f;
         passTimeAfterAttackGenarate = 0f;
         hadGenerate= false;
+    }
+    void RedAttack()
+    {
+        //HitBox?を呼び出すメソッドを想定.
+        //passTimeAfterAttackHitを流用を想定.
     }
     void BlueAttack()
     {
@@ -437,6 +417,36 @@ public class EnemyController : MonoBehaviour, IDamageReceiver
             hadGenerate = true;
             passTimeAfterAttackGenarate = 0f;
         }
+    }
+    void DebugAttack()
+    {
+        Debug.Log("DebugAttack()が呼び出されました");
+        if(passTimeAfterAttackHit < dataofenemy.enemyHitTime)
+            {
+                passTimeAfterAttackHit += Time.deltaTime;
+            }
+            else if(!hasHitedEnemyAttack)
+            {
+                Collider2D hit = Physics2D.OverlapCircle(transform.position,dataofenemy.enemyHitRange,playerLayer);
+                distanceX = playertransform.position.x - transform.position.x;
+                if(hit != null && Vector2.Angle(transform.right,playertransform.position - transform.position) <= dataofenemy.enemyHitAngle)
+                {
+                    hasHitedEnemyAttack = true;
+                }
+                if(hasHitedEnemyAttack)
+                {
+                    Damageable target = hit.GetComponentInParent<Damageable>();
+                    if(target != null)
+                    {
+                        target.TakeDamage(dataofenemy.enemyAttack, dataofenemy.enemyGiveKnockBack*new Vector2(adjustFace,1),dataofenemy.enemyAttackInvincibleTime);
+                        Debug.Log("AttackSuccsess");
+                    }
+                }
+            }
+            else
+            {
+                hasHitedEnemyAttack = true;
+            }
     }
 
     //debug用
