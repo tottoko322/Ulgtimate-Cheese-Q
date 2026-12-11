@@ -243,6 +243,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b701ce9bce4e8c3479438dd5ccff13a6, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerController
+  DiaMana: {fileID: 1942526142}
   groundMoveSpeed: 1
   jumpPower: 3
   airJumpPower: 5
@@ -1914,6 +1915,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8c6491d9d6175e74eae3857dfa17215c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CameraController
+  DiaMana: {fileID: 1942526142}
   Player: {fileID: 177625274}
   horizontalLookAhead: 3
   verticalLookAhead: 2

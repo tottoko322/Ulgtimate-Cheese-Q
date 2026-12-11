@@ -24,64 +24,135 @@ public class PlayerController : MonoBehaviour, IDamageReceiver
     public LocomotionState CurrentLocomotionState { get; private set; } = LocomotionState.Grounded;
     public ActionState CurrentActionState { get; private set; } = ActionState.Nomal;
 
-
+    [SerializeField] private InputActionAsset inputActions;
+    [SerializeField] private DialogueManager DiaMana;
+    [SerializeField] private LayerMask groundLayer;
+    [SerializeField] private LayerMask climbableWallLayer;
+    [SerializeField] private LayerMask enemyLayer;
+    
     [Header("Ground Movement")]
-    [SerializeField] private float groundMoveSpeed; //地上での左右移動の速度
+    [SerializeField]
+    [Tooltip("地上での左右移動の速度")]
+    private float groundMoveSpeed; 
 
     [Header("Jump")]
-    [SerializeField] private float jumpPower; //ジャンプ時に上向きに加える力の大きさ
-    [SerializeField] private float airJumpPower; //空中ジャンプ時に上向きに加える力の大きさ
-    [SerializeField] private float fallPower; //ジャンプボタンを離したときに下向きに加える力の大きさ
-    [SerializeField] private float maxJumpHoldTime; //ジャンプの高さ調節時に上向きに力を与え続ける時間(値が大きいと高く、長く飛ぶ)
-    [SerializeField] private float jumpHoldForce; //ジャンプの高さ調節時に上向きに加える力の大きさ
-    [SerializeField] private float boxRayLength; //地上ジャンプの受け入れためのbox(プレイヤーの下面から出ている)の大きさ
+    [SerializeField]
+    [Tooltip("ジャンプ時に上向きに加える力の大きさ")]
+    private float jumpPower;
+    [SerializeField]
+    [Tooltip("空中ジャンプ時に上向きに加える力の大きさ")]
+    private float airJumpPower;
+    [SerializeField]
+    [Tooltip("ジャンプボタンを離したときに下向きに加える力の大きさ")]
+    private float fallPower;
+    [SerializeField]
+    [Tooltip("ジャンプの高さ調節時に上向きに力を与え続ける時間(値が大きいと高く、長く飛ぶ)")]
+    private float maxJumpHoldTime;
+    [SerializeField]
+    [Tooltip("ジャンプの高さ調節時に上向きに加える力の大きさ")]
+    private float jumpHoldForce;
+    [SerializeField]
+    [Tooltip("地上ジャンプの受け入れためのbox(プレイヤーの下面から出ている)の大きさ")]
+    private float boxRayLength;
+
     private float jumpHoldTimer = 0f;
     private float ledgeJumpTimer = 0f;
 
     [Header("Air Movement")]
-    [SerializeField] private float airMoveSpeed; //空中でのmax移動速度
-    [SerializeField] private float airAcceleration; //max移動速度への加速度
-    [SerializeField] private float airDeceleration; //空気抵抗、慣性みたいなもの
+    [SerializeField]
+    [Tooltip("空中でのmax移動速度")]
+    private float airMoveSpeed;
+    [SerializeField]
+    [Tooltip("max移動速度への加速度")]
+    private float airAcceleration;
+    [SerializeField]
+    [Tooltip("空気抵抗、慣性みたいなもの")]
+    private float airDeceleration;
 
     [Header("Fast Fall")]
-    [SerializeField] private float fastFallSpeed; //急降下時の速度
-    [SerializeField, Range(0, 1)] private float slowDownFallMultiplier; //急降下キャンセル時の速度の落とし具合(0~1の値。1でそのままの速度)
+    [SerializeField]
+    [Tooltip("急降下時の速度")]
+    private float fastFallSpeed;
+    [SerializeField, Range(0, 1)]
+    [Tooltip("急降下キャンセル時の速度の落とし具合(0~1の値。1でそのままの速度)")]
+    private float slowDownFallMultiplier;
 
     [Header("Wall")]
-    [SerializeField] private float wallMoveSpeed; //壁での上下移動の速度
-    [SerializeField] private float wallDetachForce; //壁から離れるときに与える力の大きさ
-    [SerializeField] private float wallKickForce; //壁キック時に上向きに与える力の大きさ
-    [SerializeField] private float wallRayLength; //壁キックを受け入れるためのrayの長さ
-    [SerializeField, Range(0, 1)] private float detachWallMultiplier; //壁から離れるときのプレイヤーのy方向の速度の落とし具合(0~1の値。1でそのままの速度)
-    [SerializeField] private LayerMask climbableWallLayer;
+    [SerializeField]
+    [Tooltip("壁での上下移動の速度")]
+    private float wallMoveSpeed;
+    [SerializeField]
+    [Tooltip("壁から離れるときに与える力の大きさ")]
+    private float wallDetachForce;
+    [SerializeField]
+    [Tooltip("壁キック時に上向きに与える力の大きさ")]
+    private float wallKickForce;
+    [SerializeField]
+    [Tooltip("壁キックを受け入れるためのrayの長さ")]
+    private float wallRayLength;
+    [SerializeField, Range(0, 1)]
+    [Tooltip("壁から離れるときのプレイヤーのy方向の速度の落とし具合(0~1の値。1でそのままの速度)")]
+    private float detachWallMultiplier;
 
     [Header("Ledge Climb")] 
-    [SerializeField] private float ledgeClimbUpSpeed; //崖のぼりの時に上向きに加える力の大きさ
-    [SerializeField] private float ledgeClimbForwardSpeed; //崖のぼりの時に横向きに加える力の大きさ
-    [SerializeField] private float ledgeJumpUpTime; //崖のぼりの時の上昇する時間
-    [SerializeField] private float ledgeJumpHorizontalTime; //崖のぼりの時の横向きに移動する時間
+    [SerializeField]
+    [Tooltip("崖のぼりの時に上向きに加える力の大きさ")]
+    private float ledgeClimbUpSpeed;
+    [SerializeField]
+    [Tooltip("崖のぼりの時に横向きに加える力の大きさ")]
+    private float ledgeClimbForwardSpeed;
+    [SerializeField]
+    [Tooltip("崖のぼりの時の上昇する時間")]
+    private float ledgeJumpUpTime;
+    [SerializeField]
+    [Tooltip("崖のぼりの時の横向きに移動する時間")]
+    private float ledgeJumpHorizontalTime; 
+
     private float ledgeClimbDuration;
 
     [Header("Ledge Jump")] 
-    [SerializeField] private float ledgeJumpPower; //崖のぼりキャンセル時に上向きに加える力の大きさ
-    [SerializeField] private float ledgeJumpHorizontalPower; //崖のぼりキャンセル時に横向きに加える力の大きさ
-    [SerializeField] private float ledgeJumpInputWindow; //ledgejumpの受け入れ時間
+    [SerializeField]
+    [Tooltip("崖のぼりキャンセル時に上向きに加える力の大きさ")]
+    private float ledgeJumpPower;
+    [SerializeField]
+    [Tooltip("崖のぼりキャンセル時に横向きに加える力の大きさ")]
+    private float ledgeJumpHorizontalPower;
+    [SerializeField]
+    [Tooltip("ledgejumpの受け入れ時間")]
+    private float ledgeJumpInputWindow; 
 
     [Header("Attack")]
-    [SerializeField] private float playerHp; //プレイヤーのHP
-    [SerializeField] private float attackRange; //攻撃範囲(円)の半径の大きさ
-    [SerializeField] private Vector2 attackPosition; //攻撃範囲(円)の中心位置
-    [SerializeField] private float playerAttackDamage; //プレイヤーが与えるダメージの大きさ
-    [SerializeField] private Vector2 playerGiveKnockBack; //プレイヤーが与えるノックバックの大きさ
-    [SerializeField] private float playerAttackInvincibleTime; //プレイヤーが与える無敵時間
-    [SerializeField] private LayerMask enemyLayer;
+    [SerializeField]
+    [Tooltip("プレイヤーのHP")]
+    private float playerHp; 
+    [SerializeField]
+    [Tooltip("攻撃範囲(円)の半径の大きさ")]
+    private float attackRange; 
+    [SerializeField]
+    [Tooltip("攻撃範囲(円)の中心位置")]
+    private Vector2 attackPosition; 
+    [SerializeField]
+    [Tooltip("プレイヤーが与えるダメージの大きさ")]
+    private float playerAttackDamage; 
+    [SerializeField]
+    [Tooltip("プレイヤーが与えるノックバックの大きさ")]
+    private Vector2 playerGiveKnockBack; 
+    [SerializeField] 
+    [Tooltip("プレイヤーが与える無敵時間")]
+    private float playerAttackInvincibleTime; 
 
     [Header("Hurt")]
-    [SerializeField] private float hurtTime;
+    [SerializeField] 
+    [Tooltip("被弾の時間")]
+    private float hurtTime;
 
     [Header("Evasion")]
-    [SerializeField] private float evasionDistance;
-    [SerializeField] private float evasionSpeed;
+    [SerializeField] 
+    [Tooltip("回避の距離")]
+    private float evasionDistance;
+    [SerializeField] 
+    [Tooltip("回避の速度の大きさ")]
+    private float evasionSpeed;
 
     private int wallDirection = 0;
 
@@ -120,11 +191,7 @@ public class PlayerController : MonoBehaviour, IDamageReceiver
     private float evasionRemaining;
     private LocomotionState beforeEvasionState;
 
-    [SerializeField] private LayerMask groundLayer;
     private Rigidbody2D rb;
-
-
-    [SerializeField] private InputActionAsset inputActions;
     private InputActionMap keyControl;
 
     private InputAction attack;
@@ -192,7 +259,7 @@ public class PlayerController : MonoBehaviour, IDamageReceiver
         HandleLedgeClimb();
         CompleteLedgeClimb();
         StartLedgeJump();
-
+        
         Evasion();
         //Debug.Log($"isAttack: {isAttack}, ActionState: {CurrentActionState}");
         //Debug.Log(CurrentLocomotionState);
@@ -202,14 +269,24 @@ public class PlayerController : MonoBehaviour, IDamageReceiver
         //Debug.Log(isAtLeftLedge);
         //Debug.Log(canGroundJump);
         //Debug.Log(isAttack);
-        Debug.Log(hurtTimer);
 
         UpdateAnimation();
-
     }
 
     private void ReadInput() //入力取得
     {
+        if (DiaMana != null && DiaMana.isDialogue)
+        {
+            moveInput = Vector2.zero;
+            jumpPressed = false;
+            jumpHeld = false;
+            jumpReleased = false;
+            isWallKick = false;
+            canWallKick = false;
+            isAttack = false;
+            return;
+        }
+
         if (CurrentActionState == ActionState.Dead || CurrentActionState == ActionState.Hurt || isEvasion) //死亡orノックバックor回避中で入力できない
         {
             return;
@@ -406,9 +483,9 @@ public class PlayerController : MonoBehaviour, IDamageReceiver
             transform.localScale = new Vector3(moveInput.x, 1, 1);
             anim.SetBool("Run", true);
         }
-        else
+        else //スタンド
         {
-            transform.localScale = new Vector3(1, 1, 1);
+            transform.localScale = new Vector3(moveInputX, 1, 1);
             anim.SetBool("Run", false);
             anim.SetBool("WallSlide", false);
         }
@@ -426,10 +503,15 @@ public class PlayerController : MonoBehaviour, IDamageReceiver
             anim.SetBool("Wall", true);
             anim.SetBool("WallRun", false);
         }
-        else if (moveInput.y != 0 && CurrentLocomotionState == LocomotionState.WallCling)
+        else if (moveInput.y > 0 && CurrentLocomotionState == LocomotionState.WallCling)
         {
-            transform.localScale = new Vector3(-wallDirection, moveInput.y, 1);
+            transform.localScale = new Vector3(-wallDirection, 1, 1);
             anim.SetBool("WallRun", true);
+        }
+        else if (moveInput.y < 0 && CurrentLocomotionState == LocomotionState.WallCling)
+        {
+            transform.localScale = new Vector3(-wallDirection, 1, 1);
+            anim.SetBool("WallSlide", true);
         }
         else
         {
@@ -437,7 +519,7 @@ public class PlayerController : MonoBehaviour, IDamageReceiver
             anim.SetBool("Wall", false);
         }
 
-        //ジャンプ
+        //ジャンプ後、落下
         if (rb.linearVelocityY > 0 && CurrentLocomotionState == LocomotionState.Airborne)
         {
             anim.SetBool("Jump", true);
@@ -446,9 +528,7 @@ public class PlayerController : MonoBehaviour, IDamageReceiver
         }
         else if (rb.linearVelocityY <= 0 && CurrentLocomotionState == LocomotionState.Airborne && (!isAtLeftLedge && !isAtRightLedge))
         {
-            //transform.localScale = new Vector3(moveInput.x, 1, 1);
             anim.SetBool("Fall", true);
-            //Debug.Log("Fall");
         }
         else
         {
@@ -464,6 +544,17 @@ public class PlayerController : MonoBehaviour, IDamageReceiver
         else
         {
             anim.SetBool("FastFall", false);
+        }
+
+        //回避
+        if (isEvasion)
+        {
+            transform.localScale = new Vector3(moveInputX, 1, 1);
+            anim.SetBool("Dash", true);
+        }
+        else
+        {
+            anim.SetBool("Dash", false);
         }
 
         //アタック
@@ -509,19 +600,23 @@ public class PlayerController : MonoBehaviour, IDamageReceiver
 
         hasAttacked = true;
 
-        Collider2D hit = Physics2D.OverlapCircle((Vector2)transform.position+attackPosition, attackRange, enemyLayer);
+        Collider2D hit = Physics2D.OverlapCircle(new Vector2(transform.position.x + attackPosition.x * moveInputX, transform.position.y + attackPosition.y), attackRange, enemyLayer);
 
         if (hit != null)
         {
             Damageable target = hit.GetComponentInParent<Damageable>();
-            target.TakeDamage(playerAttackDamage, playerGiveKnockBack, playerAttackInvincibleTime);
+            if (target != null)
+            {
+                Vector2 knockBack = new Vector2(Mathf.Abs(playerGiveKnockBack.x) * moveInputX, playerGiveKnockBack.y);
+                target.TakeDamage(playerAttackDamage, knockBack, playerAttackInvincibleTime);
+            }
         }
 
         isAttack = false;
     }
 
     private void OnDrawGizmosSelected()
-     { Gizmos.DrawWireSphere( (Vector2)transform.position+attackPosition, attackRange ); }
+     { Gizmos.DrawWireSphere( new Vector2(transform.position.x + attackPosition.x * moveInputX, transform.position.y + attackPosition.y), attackRange ); }
     private void HandleGroundedMovement() //地面での左右移動
     {
         if (CurrentActionState == ActionState.Hurt)
@@ -828,13 +923,10 @@ public class PlayerController : MonoBehaviour, IDamageReceiver
             return;
         }
 
-        //回避を使用したとき空中または壁にいた場合
         if ((beforeEvasionState == LocomotionState.Airborne || beforeEvasionState == LocomotionState.WallCling) && CurrentLocomotionState == LocomotionState.Grounded)
         {
             canEvasion = true;
         }
-
-        //以下は回避を使用したとき地面にいた場合
         else if (beforeEvasionState == LocomotionState.Grounded && CurrentLocomotionState != LocomotionState.Grounded)
         {
             reEvasion = true;
