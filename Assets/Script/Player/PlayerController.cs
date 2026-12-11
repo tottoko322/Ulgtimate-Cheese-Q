@@ -275,7 +275,19 @@ public class PlayerController : MonoBehaviour, IDamageReceiver
 
     private void ReadInput() //入力取得
     {
-        if (CurrentActionState == ActionState.Dead || CurrentActionState == ActionState.Hurt || isEvasion || DiaMana.isDialogue) //死亡orノックバックor回避中で入力できない
+        if (DiaMana != null && DiaMana.isDialogue)
+        {
+            moveInput = Vector2.zero;
+            jumpPressed = false;
+            jumpHeld = false;
+            jumpReleased = false;
+            isWallKick = false;
+            canWallKick = false;
+            isAttack = false;
+            return;
+        }
+
+        if (CurrentActionState == ActionState.Dead || CurrentActionState == ActionState.Hurt || isEvasion) //死亡orノックバックor回避中で入力できない
         {
             return;
         }
@@ -593,14 +605,18 @@ public class PlayerController : MonoBehaviour, IDamageReceiver
         if (hit != null)
         {
             Damageable target = hit.GetComponentInParent<Damageable>();
-            target.TakeDamage(playerAttackDamage, playerGiveKnockBack, playerAttackInvincibleTime);
+            if (target != null)
+            {
+                Vector2 knockBack = new Vector2(Mathf.Abs(playerGiveKnockBack.x) * moveInputX, playerGiveKnockBack.y);
+                target.TakeDamage(playerAttackDamage, knockBack, playerAttackInvincibleTime);
+            }
         }
 
         isAttack = false;
     }
 
     private void OnDrawGizmosSelected()
-     { Gizmos.DrawWireSphere( (Vector2)transform.position+attackPosition* moveInputX, attackRange ); }
+     { Gizmos.DrawWireSphere( new Vector2(transform.position.x + attackPosition.x * moveInputX, transform.position.y + attackPosition.y), attackRange ); }
     private void HandleGroundedMovement() //地面での左右移動
     {
         if (CurrentActionState == ActionState.Hurt)

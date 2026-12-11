@@ -115,6 +115,10 @@ public class Scaffold : MonoBehaviour
             activeScaffold.sprite = movePavementOn;
 
             float pathLength = Vector3.Distance(startPosition, destination);
+            if (pathLength <= Mathf.Epsilon || moveSpeed <= 0f)
+            {
+                return;
+            }
             float distanceRatio = moveSpeed * (moveTime - timeUntilMove);
             float progress = distanceRatio / pathLength; //進んだ具合
 
@@ -148,6 +152,10 @@ public class Scaffold : MonoBehaviour
             activeScaffold.sprite = movePavementOn;
 
             float pathLength = Vector3.Distance(startPosition, destination);
+            if (pathLength <= Mathf.Epsilon || moveSpeed <= 0f)
+            {
+                return;
+            }
             float distanceRatio = moveSpeed * (moveTime - timeUntilMove);
             float progress = distanceRatio / pathLength; //進んだ具合
 
@@ -183,6 +191,10 @@ public class Scaffold : MonoBehaviour
             moveTime += Time.fixedDeltaTime;
 
             float pathLength = Vector3.Distance(startPosition, endPosition);
+            if (pathLength <= Mathf.Epsilon)
+            {
+                return;
+            }
             float distanceRatio = Mathf.PingPong(moveTime * moveSpeed, pathLength);
 
             float progress = distanceRatio / pathLength; //進んだ具合(0~1の値)
@@ -199,6 +211,10 @@ public class Scaffold : MonoBehaviour
             collision.gameObject.transform.SetParent(transform, true);
 
             movePassiveScaffold = true;
+            if (!isBack)
+            {
+                exitPassiveScaffold = false;
+            }
         }
     }
 
@@ -209,10 +225,7 @@ public class Scaffold : MonoBehaviour
         {
             collision.gameObject.transform.SetParent(null);
 
-            if (stopPassiveScaffold)
-            {
-                exitPassiveScaffold = true;
-            }
+            exitPassiveScaffold = true;
         }
     }
 }

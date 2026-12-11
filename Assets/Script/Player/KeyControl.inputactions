@@ -88,15 +88,6 @@
                     "initialStateCheck": false
                 },
                 {
-                    "name": "Evasion",
-                    "type": "Button",
-                    "id": "decab44a-8e7b-4a1a-a48e-9498615a8ec6",
-                    "expectedControlType": "",
-                    "processors": "",
-                    "interactions": "",
-                    "initialStateCheck": false
-                },
-                {
                     "name": "StartDialogue",
                     "type": "Button",
                     "id": "3a948564-5243-45e6-884d-8474964fe4fd",
@@ -109,6 +100,15 @@
                     "name": "NextDialogue",
                     "type": "Button",
                     "id": "01ab6eea-a1d3-489c-b83e-c5c9cff6a0ec",
+                    "expectedControlType": "",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false
+                },
+                {
+                    "name": "Evasion",
+                    "type": "Button",
+                    "id": "d5e7a52d-e997-4d25-ab8d-290a2f82b9df",
                     "expectedControlType": "",
                     "processors": "",
                     "interactions": "",
@@ -239,7 +239,7 @@
                 },
                 {
                     "name": "",
-                    "id": "56b3c7c3-7c6a-48a2-9459-e03de67cf88d",
+                    "id": "359bc03b-801d-48c3-ac63-aea21722db1c",
                     "path": "<Keyboard>/f",
                     "interactions": "",
                     "processors": "",

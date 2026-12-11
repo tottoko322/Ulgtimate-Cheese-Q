@@ -56,7 +56,7 @@ public class CameraController : MonoBehaviour
 
     private void CameraReadInput() //WASDキー
     {
-        if (DiaMana.isDialogue)
+        if (DiaMana != null && DiaMana.isDialogue)
         {
             return;
         }

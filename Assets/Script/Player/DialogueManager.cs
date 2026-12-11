@@ -115,6 +115,11 @@ public class DialogueManager : MonoBehaviour
 
     void StartDialogue()
     {
+        if (isDialogue)
+        {
+            return;
+        }
+
         isDialogue = true;
 
         dialogueUI.SetActive(true);
