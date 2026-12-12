@@ -54,8 +54,10 @@ public class Scaffold : MonoBehaviour
     private float moveSpeed; 
 
     private bool isBack;
+    private bool onScaffold;
     private bool movePassiveScaffold;
-    private bool exitPassiveScaffold;
+    private bool isStartPoint = true;
+    private bool isTerminal;
     private bool stopPassiveScaffold = true;
 
     private float angle;
@@ -63,6 +65,7 @@ public class Scaffold : MonoBehaviour
     private int moveDirection;
     private Vector3 startPosition;
     private Vector3 endPosition;
+    private Vector3 currentPosition;
 
     void Start()
     {
@@ -86,11 +89,11 @@ public class Scaffold : MonoBehaviour
     {
         if (isPassive)
         {
-            if (isBack)
+            if (!onScaffold && !isStartPoint)
             {
                 backPassiveScaffold();
             }
-            else if (!isBack)
+            else if (onScaffold)
             {
                 goPassiveScaffold();
             }
@@ -103,18 +106,14 @@ public class Scaffold : MonoBehaviour
 
     void backPassiveScaffold() //プレイヤーが離れたら動く足場の処理(帰り)
     {
-        if (!exitPassiveScaffold)
-        {
-            return;
-        }
         moveTime += Time.fixedDeltaTime;
 
         if (timeUntilMove - moveTime <= 0f)
         {
-            stopPassiveScaffold = false;
+            movePassiveScaffold = false;
             activeScaffold.sprite = movePavementOn;
 
-            float pathLength = Vector3.Distance(startPosition, destination);
+            float pathLength = Vector3.Distance(startPosition, currentPosition);
             if (pathLength <= Mathf.Epsilon || moveSpeed <= 0f)
             {
                 return;
@@ -122,17 +121,16 @@ public class Scaffold : MonoBehaviour
             float distanceRatio = moveSpeed * (moveTime - timeUntilMove);
             float progress = distanceRatio / pathLength; //進んだ具合
 
-            transform.position = Vector3.Lerp(destination, startPosition, progress);
+            transform.position = Vector3.Lerp(currentPosition, startPosition, progress);
 
             if (progress >= 1f)
             {
                 activeScaffold.sprite = movePavementOff;
 
                 movePassiveScaffold = false;
-                stopPassiveScaffold = true;
-                exitPassiveScaffold = false;
-
+                isStartPoint = true;
                 isBack = false;
+
                 moveTime = 0f;
             }
         }
@@ -140,18 +138,15 @@ public class Scaffold : MonoBehaviour
 
     void goPassiveScaffold() //プレイヤーが乗ったら動く足場の処理(行き)
     {
-        if (!movePassiveScaffold)
-        {
-            return;
-        }
         moveTime += Time.fixedDeltaTime;
 
         if (timeUntilMove - moveTime <= 0f) //プレイヤーが乗って、少しの時間が経った後から動く
         {
-            stopPassiveScaffold = false;
+            movePassiveScaffold = true;
+            isStartPoint = false;
             activeScaffold.sprite = movePavementOn;
 
-            float pathLength = Vector3.Distance(startPosition, destination);
+            float pathLength = Vector3.Distance(currentPosition, destination);
             if (pathLength <= Mathf.Epsilon || moveSpeed <= 0f)
             {
                 return;
@@ -159,18 +154,15 @@ public class Scaffold : MonoBehaviour
             float distanceRatio = moveSpeed * (moveTime - timeUntilMove);
             float progress = distanceRatio / pathLength; //進んだ具合
 
-            transform.position = Vector3.Lerp(startPosition, destination, progress);
+            transform.position = Vector3.Lerp(currentPosition, destination, progress);
 
             if (progress >= 1f) //停止したら元の状態に戻す
             {
                 activeScaffold.sprite = movePavementOff;
 
                 movePassiveScaffold = false;
-                stopPassiveScaffold = true;
-
+                isTerminal = true;
                 isBack = true;
-
-                moveTime = 0f;
             }
         }
     }
@@ -210,11 +202,10 @@ public class Scaffold : MonoBehaviour
         {
             collision.gameObject.transform.SetParent(transform, true);
 
-            movePassiveScaffold = true;
-            if (!isBack)
-            {
-                exitPassiveScaffold = false;
-            }
+            currentPosition = transform.position;
+
+            onScaffold = true;
+            moveTime = 0f;
         }
     }
 
@@ -225,7 +216,10 @@ public class Scaffold : MonoBehaviour
         {
             collision.gameObject.transform.SetParent(null);
 
-            exitPassiveScaffold = true;
+            currentPosition = transform.position;
+
+            onScaffold = false;
+            moveTime = 0f;
         }
     }
 }
