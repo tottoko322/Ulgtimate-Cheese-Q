@@ -53,15 +53,12 @@ public class Scaffold : MonoBehaviour
     [Tooltip("直線移動する際のスピード")]
     private float moveSpeed; 
 
-    private bool isBack;
     private bool onScaffold;
-    private bool movePassiveScaffold;
     private bool isStartPoint = true;
-    private bool isTerminal;
-    private bool stopPassiveScaffold = true;
 
     private float angle;
     private float moveTime;
+    private float activeScaffoldTimer;
     private int moveDirection;
     private Vector3 startPosition;
     private Vector3 endPosition;
@@ -110,7 +107,6 @@ public class Scaffold : MonoBehaviour
 
         if (timeUntilMove - moveTime <= 0f)
         {
-            movePassiveScaffold = false;
             activeScaffold.sprite = movePavementOn;
 
             float pathLength = Vector3.Distance(startPosition, currentPosition);
@@ -127,9 +123,7 @@ public class Scaffold : MonoBehaviour
             {
                 activeScaffold.sprite = movePavementOff;
 
-                movePassiveScaffold = false;
                 isStartPoint = true;
-                isBack = false;
 
                 moveTime = 0f;
             }
@@ -142,7 +136,6 @@ public class Scaffold : MonoBehaviour
 
         if (timeUntilMove - moveTime <= 0f) //プレイヤーが乗って、少しの時間が経った後から動く
         {
-            movePassiveScaffold = true;
             isStartPoint = false;
             activeScaffold.sprite = movePavementOn;
 
@@ -159,10 +152,6 @@ public class Scaffold : MonoBehaviour
             if (progress >= 1f) //停止したら元の状態に戻す
             {
                 activeScaffold.sprite = movePavementOff;
-
-                movePassiveScaffold = false;
-                isTerminal = true;
-                isBack = true;
             }
         }
     }
@@ -180,14 +169,14 @@ public class Scaffold : MonoBehaviour
         }
         else //一直線に往復で移動
         {
-            moveTime += Time.fixedDeltaTime;
+            activeScaffoldTimer += Time.fixedDeltaTime;
 
             float pathLength = Vector3.Distance(startPosition, endPosition);
             if (pathLength <= Mathf.Epsilon)
             {
                 return;
             }
-            float distanceRatio = Mathf.PingPong(moveTime * moveSpeed, pathLength);
+            float distanceRatio = Mathf.PingPong(activeScaffoldTimer * moveSpeed, pathLength);
 
             float progress = distanceRatio / pathLength; //進んだ具合(0~1の値)
 
