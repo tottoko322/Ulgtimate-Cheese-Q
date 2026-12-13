@@ -81,6 +81,8 @@ public class DialogueManager : MonoBehaviour
 
     void Update()
     {
+        if (GameTimeController.IsGameplayBlocked)
+            return;
         if (sS.startDialogueAfterBotton && !isDialogue)
         {
             if (startDialogue.WasPressedThisFrame())

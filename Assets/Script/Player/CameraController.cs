@@ -51,6 +51,8 @@ public class CameraController : MonoBehaviour
 
     void LateUpdate()
     {
+        if (GameTimeController.IsGameplayBlocked)
+            return;
         CameraPosition();
     }
 
