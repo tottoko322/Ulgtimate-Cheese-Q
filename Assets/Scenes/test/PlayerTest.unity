@@ -9774,11 +9774,19 @@ MonoBehaviour:
   ledgeJumpHorizontalPower: 6
   ledgeJumpInputWindow: 5
   playerHp: 10
-  attackRange: 1
-  attackPosition: {x: 1, y: 0.5}
-  playerAttackDamage: 5
-  playerGiveKnockBack: {x: 0, y: 0}
-  playerAttackInvincibleTime: 0
+  attack1Range: 1
+  attack1Position: {x: 1, y: 0}
+  playerAttack1Damage: 0
+  playerGiveKnockBack1: {x: 0, y: 0}
+  playerAttack1InvincibleTime: 0
+  timeUntillAttack2: 30
+  hitNumberUntllAttack2: 5
+  chargingTimeUntillAttack3: 2
+  playerAttack3Damage: 100
+  playerGiveKnockBack3: {x: 2, y: 2}
+  playerAttack3InvincibleTime: 0
+  attack3Range: 1.5
+  attack3Position: {x: 0.7, y: 0.3}
   hurtTime: 0
   evasionDistance: 3
   evasionSpeed: 6
@@ -10308,6 +10316,75 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1766672216}
   m_CullTransparentMesh: 1
+--- !u!1001 &1785723211
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 5228479328842022671, guid: e9425cbdf28fb994eb7ae1267f74266a, type: 3}
+      propertyPath: debugenmy
+      value: 
+      objectReference: {fileID: 0}
+    - target: {fileID: 5228479328842022671, guid: e9425cbdf28fb994eb7ae1267f74266a, type: 3}
+      propertyPath: playertransform
+      value: 
+      objectReference: {fileID: 1745922059}
+    - target: {fileID: 6202294442659869915, guid: e9425cbdf28fb994eb7ae1267f74266a, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: -0.55
+      objectReference: {fileID: 0}
+    - target: {fileID: 6202294442659869915, guid: e9425cbdf28fb994eb7ae1267f74266a, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: -2.37
+      objectReference: {fileID: 0}
+    - target: {fileID: 6202294442659869915, guid: e9425cbdf28fb994eb7ae1267f74266a, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6202294442659869915, guid: e9425cbdf28fb994eb7ae1267f74266a, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 6202294442659869915, guid: e9425cbdf28fb994eb7ae1267f74266a, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6202294442659869915, guid: e9425cbdf28fb994eb7ae1267f74266a, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6202294442659869915, guid: e9425cbdf28fb994eb7ae1267f74266a, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6202294442659869915, guid: e9425cbdf28fb994eb7ae1267f74266a, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6202294442659869915, guid: e9425cbdf28fb994eb7ae1267f74266a, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6202294442659869915, guid: e9425cbdf28fb994eb7ae1267f74266a, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7393284672050839887, guid: e9425cbdf28fb994eb7ae1267f74266a, type: 3}
+      propertyPath: m_Name
+      value: Enemy_red
+      objectReference: {fileID: 0}
+    - target: {fileID: 7393284672050839887, guid: e9425cbdf28fb994eb7ae1267f74266a, type: 3}
+      propertyPath: m_Layer
+      value: 8
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: e9425cbdf28fb994eb7ae1267f74266a, type: 3}
 --- !u!1 &1796010133
 GameObject:
   m_ObjectHideFlags: 0
@@ -12764,11 +12841,11 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 3033173583809625142, guid: 44d3735004011bc468d72522ff2a61ce, type: 3}
       propertyPath: m_LocalPosition.x
-      value: -1.29
+      value: -1.55
       objectReference: {fileID: 0}
     - target: {fileID: 3033173583809625142, guid: 44d3735004011bc468d72522ff2a61ce, type: 3}
       propertyPath: m_LocalPosition.y
-      value: -1.19
+      value: 0.79
       objectReference: {fileID: 0}
     - target: {fileID: 3033173583809625142, guid: 44d3735004011bc468d72522ff2a61ce, type: 3}
       propertyPath: m_LocalPosition.z
@@ -12837,3 +12914,4 @@ SceneRoots:
   - {fileID: 1503407473}
   - {fileID: 915463650}
   - {fileID: 353660601}
+  - {fileID: 1785723211}
