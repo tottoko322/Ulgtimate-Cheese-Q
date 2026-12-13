@@ -236,6 +236,8 @@ public class PlayerController : MonoBehaviour, IDamageReceiver
 
     void FixedUpdate()
     {
+        if (GameTimeController.IsGameplayBlocked)
+            return;
         UpdateGroundState();
         UpdateWallState();
         UpdateLocomotionState();
@@ -273,9 +275,22 @@ public class PlayerController : MonoBehaviour, IDamageReceiver
         UpdateAnimation();
     }
 
+    public void ClearPendingInput()
+    {
+        moveInput = Vector2.zero;
+        jumpPressed = false;
+        jumpHeld = false;
+        jumpReleased = false;
+        isWallKick = false;
+        canWallKick = false;
+        stopFastFalling = false;
+        if (CurrentActionState != ActionState.Attacking)
+            isAttack = false;
+    }
+
     private void ReadInput() //入力取得
     {
-        if (DiaMana != null && DiaMana.isDialogue)
+        if (GameTimeController.IsGameplayBlocked || (DiaMana != null && DiaMana.isDialogue))
         {
             moveInput = Vector2.zero;
             jumpPressed = false;

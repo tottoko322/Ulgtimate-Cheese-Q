@@ -4,114 +4,82 @@ using UnityEngine.InputSystem;
 
 public class KeyConfig : MonoBehaviour
 {
-    // リバインド対象のAction
     [SerializeField] private InputActionReference _actionRef;
-
-    // リバインド対象のScheme
+    [SerializeField] private InputActionAsset _inputAsset;
+    [SerializeField] private string _actionName;
     [SerializeField] private string _scheme = "Keyboard";
-
-    // 現在のBindingのパスを表示するテキスト
     [SerializeField] private TMP_Text _pathText;
-
-    // リバインド中のマスク用オブジェクト
     [SerializeField] private GameObject _mask;
-
     private InputAction _action;
     private InputActionRebindingExtensions.RebindingOperation _rebindOperation;
+    private bool wasEnabled;
+    private static KeyConfig activeRebind;
+    private static int lastRebindFrame = -1;
+    public static bool ConsumesMenuInput => activeRebind != null || lastRebindFrame == Time.frameCount;
 
-
-    void Awake()
+    private void Awake()
     {
-        if (_actionRef == null)
-        {
-            return;
-        }
-
-        _action = _actionRef.action;
-
+        _action = _actionRef != null ? _actionRef.action : _inputAsset?.FindAction(_actionName);
         RefreshDisplay();
     }
 
-    // 後処理
-    private void OnDestroy()
-    {
-        // オペレーションは必ず破棄する必要がある
-        CleanUpOperation();
-    }
-
-    // リバインドを開始する
     public void StartRebinding()
     {
-        // もしActionが設定されていなければ、何もしない
         if (_action == null) return;
-
-        // もしリバインド中なら、強制的にキャンセル
-        // Cancelメソッドを実行すると、OnCancelイベントが発火する
-        _rebindOperation?.Cancel();
-
-        // リバインド前にActionを無効化する必要がある
-        _action.Disable();
-
-        // リバインド対象のBindingIndexを取得
-        var bindingIndex = _action.GetBindingIndex(InputBinding.MaskByGroup(_scheme));
-
-        // ブロッキング用マスクを表示
-        if (_mask != null)
-            _mask.SetActive(true);
-
-        // リバインドが終了した時の処理を行うローカル関数
-        void OnFinished()
+        activeRebind?.CancelRebinding();
+        int bindingIndex = _action.GetBindingIndex(InputBinding.MaskByGroup(_scheme));
+        if (bindingIndex < 0)
         {
-            // オペレーションの後処理
-            CleanUpOperation();
-
-            // 一時的に無効化したActionを有効化する
-            _action.Enable();
-
-            // ブロッキング用マスクを非表示
-            if (_mask != null)
-                _mask.SetActive(false);
+            for (int i = 0; i < _action.bindings.Count; i++)
+            {
+                if (!_action.bindings[i].isComposite && _action.bindings[i].path.StartsWith("<Keyboard>"))
+                {
+                    bindingIndex = i;
+                    break;
+                }
+            }
         }
+        if (bindingIndex < 0) return;
+        wasEnabled = _action.enabled;
+        _action.Disable();
+        activeRebind = this;
+        if (_mask != null) _mask.SetActive(true);
+        _rebindOperation = _action.PerformInteractiveRebinding(bindingIndex)
+            .WithControlsHavingToMatchPath("<Keyboard>")
+            .WithCancelingThrough("<Keyboard>/escape")
+            .OnComplete(_ => FinishRebinding())
+            .OnCancel(_ => FinishRebinding());
+        _rebindOperation.Start();
+    }
 
-        // リバインドのオペレーションを作成し、
-        // 各種コールバックの設定を実施し、
-        // 開始する
-        _rebindOperation = _action
-            .PerformInteractiveRebinding(bindingIndex)
-            .OnComplete(_ =>
-            {
-                // リバインドが完了した時の処理
-                RefreshDisplay();
-                OnFinished();
-            })
-            .OnCancel(_ =>
-            {
-                // リバインドがキャンセルされた時の処理
-                OnFinished();
-            })
-            .Start(); // ここでリバインドを開始する
+    public void CancelRebinding() { _rebindOperation?.Cancel(); }
+
+    private void FinishRebinding()
+    {
+        _rebindOperation?.Dispose();
+        _rebindOperation = null;
+        if (activeRebind == this) activeRebind = null;
+        lastRebindFrame = Time.frameCount;
+        if (wasEnabled && !GameTimeController.IsPaused) _action.Enable();
+        if (_mask != null) _mask.SetActive(false);
+        RefreshDisplay();
     }
 
     public void ResetOverrides()
     {
-        //Bidingの上書き情報を削除
         _action?.RemoveAllBindingOverrides();
         RefreshDisplay();
     }
 
-    // 現在のキーバインド表示を更新
     public void RefreshDisplay()
     {
-        if (_action == null || _pathText == null) return;
-
-        _pathText.text = _action.GetBindingDisplayString();
+        if (_action != null && _pathText != null) _pathText.text = _action.GetBindingDisplayString();
     }
 
-    // リバインドオペレーションを破棄する
-    private void CleanUpOperation()
+    private void OnDisable() { CancelRebinding(); }
+    private void OnDestroy()
     {
-        // オペレーションを作成したら、Disposeしないとメモリリークする
+        CancelRebinding();
         _rebindOperation?.Dispose();
-        _rebindOperation = null;
     }
 }
