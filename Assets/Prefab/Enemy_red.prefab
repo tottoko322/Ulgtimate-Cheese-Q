@@ -16,7 +16,7 @@ GameObject:
   - component: {fileID: 4716734804487064566}
   - component: {fileID: 6844579080728337582}
   - component: {fileID: 1105258464008876880}
-  m_Layer: 0
+  m_Layer: 8
   m_Name: Enemy_red
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -109,6 +109,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 21a80257d73ba394d9bd988027f356c0, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemyData
+  EnemyCurrentColor: 0
   enemyHp: 100
   enemySpeed: 1
   enemyAttack: 1
@@ -121,6 +122,10 @@ MonoBehaviour:
   enemyHitAngle: 180
   enemyHitTime: 0.8333333
   enemyCooltime: 2
+  enemyAttackObj: []
+  enemyObjPopOffsetFromPlayer: []
+  enemyObjPopOffsetFromEnemy: []
+  enemyObjPopTiming: 0
   enemyDetectAnimationTime: 0
   enemyAttackAnimationTime: 1.5
   enemyHurtAnimationTime: 0.5
@@ -150,7 +155,6 @@ MonoBehaviour:
   playerLayer:
     serializedVersion: 2
     m_Bits: 128
-  EnemyCurrentStatus: 0
   EnemyLatestStatu: 0
   currentHP: 0
   hasHitedEnemyAttack: 0
