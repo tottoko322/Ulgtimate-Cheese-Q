@@ -28,7 +28,6 @@ public class PlayerController : MonoBehaviour, IDamageReceiver
 
     [SerializeField] private InputActionAsset inputActions;
     [SerializeField] private DialogueManager DiaMana;
-    [SerializeField] private PauseManager PauseMana;
     [SerializeField] private LayerMask groundLayer;
     [SerializeField] private LayerMask climbableWallLayer;
     [SerializeField] private LayerMask enemyLayer;
@@ -286,11 +285,6 @@ public class PlayerController : MonoBehaviour, IDamageReceiver
 
     void Update()
     {
-        if (PauseMana.isPaused) //ポーズ中の入力を無くす
-        {
-            return;
-        }
-
         ReadInput();
     }
 

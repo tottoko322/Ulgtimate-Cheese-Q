@@ -666,7 +666,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::CameraController
   inputActions: {fileID: -944628639613478452, guid: c557d52d9b8f30e4cb32b067d329002d, type: 3}
   DiaMana: {fileID: 1503407472}
-  PauseMana: {fileID: 2146582219}
   Player: {fileID: 1745922059}
   horizontalLookAhead: 3
   verticalLookAhead: 2
@@ -3245,7 +3244,7 @@ Transform:
   m_GameObject: {fileID: 426343653}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -8.83, y: 4.84, z: 0}
+  m_LocalPosition: {x: -12.09, y: 4.84, z: 0}
   m_LocalScale: {x: 2, y: 2, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -8921,7 +8920,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::DialogueManager
   inputActions: {fileID: -944628639613478452, guid: c557d52d9b8f30e4cb32b067d329002d, type: 3}
-  PauseMana: {fileID: 2146582219}
   sS: {fileID: 936906142}
   mainCharacter: {fileID: 1629244840}
   enemyCharacter: {fileID: 365630823}
@@ -9317,7 +9315,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::DialogueManager
   inputActions: {fileID: -944628639613478452, guid: c557d52d9b8f30e4cb32b067d329002d, type: 3}
-  PauseMana: {fileID: 2146582219}
   sS: {fileID: 1932794391}
   mainCharacter: {fileID: 1629244840}
   enemyCharacter: {fileID: 365630823}
@@ -9957,7 +9954,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::PlayerController
   inputActions: {fileID: -944628639613478452, guid: c557d52d9b8f30e4cb32b067d329002d, type: 3}
   DiaMana: {fileID: 1503407472}
-  PauseMana: {fileID: 2146582219}
   groundLayer:
     serializedVersion: 2
     m_Bits: 8
@@ -10605,7 +10601,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 7393284672050839887, guid: e9425cbdf28fb994eb7ae1267f74266a, type: 3}
       propertyPath: m_IsActive
-      value: 1
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -12993,52 +12989,6 @@ PolygonCollider2D:
       - {x: 0.39499998, y: -0.4525}
       - {x: 0.38875, y: -0.27375}
   m_UseDelaunayMesh: 1
---- !u!1 &2146582218
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 2146582220}
-  - component: {fileID: 2146582219}
-  m_Layer: 0
-  m_Name: PauseManager
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!114 &2146582219
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2146582218}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 6a3ab4199207daa41a4e4fc56c3b5b01, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::PauseManager
-  PauseMenuUI: {fileID: 222461140}
-  isPaused: 0
---- !u!4 &2146582220
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2146582218}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -1.74619, y: -1.66713, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 0}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1001 &2050408891609058169
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -13185,7 +13135,6 @@ SceneRoots:
   - {fileID: 1639390421}
   - {fileID: 936906143}
   - {fileID: 1503407473}
-  - {fileID: 2146582220}
   - {fileID: 915463650}
   - {fileID: 353660601}
   - {fileID: 1785723211}

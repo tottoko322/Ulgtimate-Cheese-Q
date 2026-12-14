@@ -5,7 +5,6 @@ public class CameraController : MonoBehaviour
 {
     [SerializeField] private InputActionAsset inputActions; //キーコンフィグ
     [SerializeField] private DialogueManager DiaMana;
-    [SerializeField] private PauseManager PauseMana;
     [SerializeField] private Transform Player;
 
     [Header("Look Ahead")]
@@ -47,10 +46,6 @@ public class CameraController : MonoBehaviour
     
     void Update()
     {
-        if (PauseMana.isPaused) //ポーズ中の入力を無くす
-        {
-            return;
-        }
         CameraReadInput();
     }
 
