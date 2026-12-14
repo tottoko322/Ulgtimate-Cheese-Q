@@ -2,12 +2,21 @@ using UnityEngine;
 
 public class WoodenBox : MonoBehaviour
 {
-    [SerializeField] private int durability; //耐久値(木箱のHP)
-    [SerializeField] private bool canDestroy; //木箱が破壊可能か否か
-    [SerializeField] private bool canPush; //木箱が押せるか否か(移動可能か否か)
-    [SerializeField] private bool canPassingThrough; //木箱に当たり判定があるか否か
-
     public PolygonCollider2D col;
+
+    [SerializeField] 
+    [Tooltip("耐久値(木箱のHP)")]
+    private int durability;
+    [SerializeField] 
+    [Tooltip("木箱が破壊可能か否か")]
+    private bool canDestroy;
+    [SerializeField] 
+    [Tooltip("木箱が押せるか否か(移動可能か否か)")]
+    private bool canPush;
+    [SerializeField] 
+    [Tooltip("木箱に当たり判定があるか否か")]
+    private bool canPassingThrough;
+
     private Rigidbody2D rb;
 
     void Start()

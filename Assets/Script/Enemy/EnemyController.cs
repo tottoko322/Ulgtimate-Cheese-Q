@@ -108,6 +108,8 @@ public class EnemyController : MonoBehaviour, IDamageReceiver
     }
     void Update()
     {
+        if (GameTimeController.IsGameplayBlocked)
+            return;
         if(canChangeStatus)
         {
             BeforeDead();
@@ -122,6 +124,8 @@ public class EnemyController : MonoBehaviour, IDamageReceiver
     }
     void FixedUpdate()
     {
+        if (GameTimeController.IsGameplayBlocked)
+            return;
         ChasePlayer();
         AttackAction();
         //KnockBack();

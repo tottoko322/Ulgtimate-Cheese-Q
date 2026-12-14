@@ -3,24 +3,42 @@ using UnityEngine;
 public class NonInteractiveObject : MonoBehaviour
 {
     [Header("AutoScroll")]
-    [SerializeField] private bool isSideAutoScroll; //横スクロールか否か
-    [SerializeField] private float sideAutoScrollSpeed; //横スクロールの速度
+    [SerializeField] 
+    [Tooltip("横スクロールか否か")]
+    private bool isSideAutoScroll;
+    [SerializeField] 
+    [Tooltip("横スクロールの速度")]
+    private float sideAutoScrollSpeed;
 
-    [SerializeField] private bool isVerticalAutoScroll; //縦スクロールか否か
-    [SerializeField] private float verticalAutoScrollSpeed; //縦スクロールの速度
+    [SerializeField] 
+    [Tooltip("縦スクロールか否か")]
+    private bool isVerticalAutoScroll;
+    [SerializeField] 
+    [Tooltip("縦スクロールの速度")]
+    private float verticalAutoScrollSpeed;
     
     [Header("FollowingScroll")]
-    [SerializeField] private bool isfollowingPlayer; //プレイヤーを追従するか否か
-    [SerializeField] private float followingSpeed; //プレイヤーを追従する速度
-    //[SerializeField] private bool isFixedYAxis; //プレイヤーを追従する際、Y軸を固定するか否か
-    //[SerializeField] private float fixedYAxisRange; //isFixedYAxisがtrueのときY軸固定に範囲を持たせる
-    [SerializeField, Range(0f, 1f)] private float parallaxRatioX; //X軸について、カメラ移動に対する背景の移動割合
-    [SerializeField, Range(0f, 1f)] private float parallaxRatioY; //Y軸について、カメラ移動に対する背景の移動割合
+    [SerializeField] 
+    [Tooltip("プレイヤーを追従するか否か")]
+    private bool isfollowingPlayer;
+    [SerializeField] 
+    [Tooltip("プレイヤーを追従する速度")]
+    private float followingSpeed;
+    [SerializeField, Range(0f, 1f)] 
+    [Tooltip("X軸について、カメラ移動に対する背景の移動割合")]
+    private float parallaxRatioX;
+    [SerializeField, Range(0f, 1f)] 
+    [Tooltip("Y軸について、カメラ移動に対する背景の移動割合")]
+    private float parallaxRatioY;
     
 
     [Header("Appearance")]
-    [SerializeField] private Color tint = Color.white; //オブジェクトの色を指定
-    [SerializeField, Range(0f,1f)] private float opacity; //オブジェクトの透明度
+    [SerializeField] 
+    [Tooltip("オブジェクトの色を指定")]
+    private Color tint = Color.white; 
+    [SerializeField, Range(0f,1f)]
+    [Tooltip("オブジェクトの透明度")]
+    private float opacity;
 
     private Transform mainCamera;
 
@@ -76,14 +94,8 @@ public class NonInteractiveObject : MonoBehaviour
         }
 
         Vector3 cameraMovement = mainCamera.position - startCameraPosition;
-        //Vector3 targetPosition = cameraMovement + startObjectPosition;
 
         Vector3 targetPosition = startObjectPosition + new Vector3(cameraMovement.x * parallaxRatioX, cameraMovement.y * parallaxRatioY, 0f);
-        
-        //if (isFixedYAxis)
-        //{
-        //    targetPosition.y = Mathf.Clamp(targetPosition.y,startObjectPosition.y - fixedYAxisRange,startObjectPosition.y + fixedYAxisRange);
-        //}
 
         transform.position = Vector3.MoveTowards(transform.position, targetPosition, followingSpeed * Time.deltaTime);
     }
