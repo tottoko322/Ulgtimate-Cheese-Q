@@ -2,6 +2,7 @@ using JetBrains.Annotations;
 //using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.Haptics;
 
 public class PlayerController : MonoBehaviour, IDamageReceiver
 {
@@ -124,56 +125,72 @@ public class PlayerController : MonoBehaviour, IDamageReceiver
 
     [Header("Attack1")]
     [SerializeField]
-    [Tooltip("プレイヤーのHP")]
-    private float playerHp; 
+    [Tooltip("1段目の攻撃でプレイヤーが与えるダメージの大きさ")]
+    private float playerAttack1Damage;
     [SerializeField]
-    [Tooltip("攻撃範囲(円)の半径の大きさ")]
-    private float attack1Range;
-    [SerializeField]
-    [Tooltip("攻撃１の範囲(円)の中心位置")]
-    private Vector2 attack1Position; 
-    [SerializeField]
-    [Tooltip("プレイヤーが与えるダメージの大きさ")]
-    private float playerAttack1Damage; 
-    [SerializeField]
-    [Tooltip("プレイヤーが与えるノックバックの大きさ")]
+    [Tooltip("1段目の攻撃でプレイヤーが与えるノックバックの大きさ")]
     private Vector2 playerGiveKnockBack1; 
     [SerializeField] 
-    [Tooltip("プレイヤーが与える無敵時間")]
+    [Tooltip("1段目の攻撃でプレイヤーが与える無敵時間")]
     private float playerAttack1InvincibleTime; 
+    [SerializeField]
+    [Tooltip("1段目の攻撃範囲(円)の半径の大きさ")]
+    private float attack1Range;
+    [SerializeField]
+    [Tooltip("1段目の攻撃の範囲(円)の中心位置")]
+    private Vector2 attack1Position; 
 
     [Header("Attack2")]
+    [SerializeField]
+    [Tooltip("2段目の攻撃でプレイヤーが与えるダメージの大きさ")]
+    private float playerAttack2Damage;
+    [SerializeField]
+    [Tooltip("2段目の攻撃でプレイヤーが与えるノックバック")]
+    private Vector2 playerGiveKnockBack2;
+    [SerializeField] 
+    [Tooltip("2段目の攻撃でプレイヤーが与える無敵時間")]
+    private float playerAttack2InvincibleTime;
+    [SerializeField]
+    [Tooltip("2段目の攻撃範囲(円)の半径の大きさ")]
+    private float attack2Range;
+    [SerializeField]
+    [Tooltip("2段目の攻撃の範囲(円)の中心位置")]
+    private Vector2 attack2Position;
     [SerializeField]
     [Tooltip("2段階目の攻撃の連打の受付時間")]
     private float timeUntillAttack2;
     [SerializeField]
     [Tooltip("2段目の攻撃が出るまでの連打の回数")]
-    private float hitNumberUntllAttack2;
+    private int hitNumberUntllAttack2;
+
 
     [Header("Attack3")]
     [SerializeField]
-    [Tooltip("3段目の攻撃までの溜め時間")]
-    private float chargingTimeUntillAttack3;
-    [SerializeField]
-    [Tooltip("プレイヤーが与えるダメージの大きさ")]
+    [Tooltip("3段目の攻撃でプレイヤーが与えるダメージの大きさ")]
     private float playerAttack3Damage;
     [SerializeField]
-    [Tooltip("プレイヤーが与えるノックバックの大きさ")]
+    [Tooltip("3段目の攻撃でプレイヤーが与えるノックバック")]
     private Vector2 playerGiveKnockBack3;
     [SerializeField] 
-    [Tooltip("プレイヤーが与える無敵時間")]
+    [Tooltip("3段目の攻撃でプレイヤーが与える無敵時間")]
     private float playerAttack3InvincibleTime;
     [SerializeField]
-    [Tooltip("攻撃範囲(円)の半径の大きさ")]
+    [Tooltip("3段目の攻撃範囲(円)の半径の大きさ")]
     private float attack3Range;
     [SerializeField]
-    [Tooltip("攻撃３の範囲(円)の中心位置")]
+    [Tooltip("3段目の攻撃の範囲(円)の中心位置")]
     private Vector2 attack3Position; 
+    [SerializeField]
+    [Tooltip("3段目の攻撃までの溜め時間")]
+    private float chargingTimeUntillAttack3;
 
     [Header("Hurt")]
     [SerializeField] 
     [Tooltip("被弾の時間")]
     private float hurtTime;
+    [SerializeField]
+    [Tooltip("プレイヤーのHP")]
+    private float playerHp; 
 
     [Header("Evasion")]
     [SerializeField] 
@@ -214,7 +231,8 @@ public class PlayerController : MonoBehaviour, IDamageReceiver
     private bool isAttack;
 
     private float attack2Timer;
-    private int hitNumber;
+    private int hitNumber = 0;
+    private bool chargingLevel2;
 
     private bool chargingForAttack3;
     private float chargingTimeer;
@@ -281,6 +299,7 @@ public class PlayerController : MonoBehaviour, IDamageReceiver
 
         PlayerDeathOrDamaged();
 
+        Charging2();
         Charging3();
 
         HandleGroundedMovement();
@@ -296,7 +315,7 @@ public class PlayerController : MonoBehaviour, IDamageReceiver
         HandleLedgeClimb();
         CompleteLedgeClimb();
         StartLedgeJump();
-        
+
         Evasion();
         //Debug.Log($"isAttack: {isAttack}, ActionState: {CurrentActionState}");
         //Debug.Log(CurrentLocomotionState);
@@ -310,6 +329,7 @@ public class PlayerController : MonoBehaviour, IDamageReceiver
         //Debug.Log(chargingLevel3);
         //Debug.Log(doAttack3);
         //Debug.Log(chargingLevel3);
+        //Debug.Log(hitNumber);
 
         UpdateAnimation();
     }
@@ -337,6 +357,8 @@ public class PlayerController : MonoBehaviour, IDamageReceiver
         if (attack.WasPressedThisFrame())
         {
             isAttack = true;
+
+            hitNumber ++;
 
             doAttack3 = false;
         }
@@ -510,6 +532,10 @@ public class PlayerController : MonoBehaviour, IDamageReceiver
                 playerDamaged = false;
             }
         }
+        else if (chargingForAttack3)
+        {
+            CurrentActionState = ActionState.Charging;
+        }
         else
         {
             CurrentActionState = ActionState.Nomal;
@@ -607,8 +633,9 @@ public class PlayerController : MonoBehaviour, IDamageReceiver
         }
 
         //アタック１
-        if (CurrentActionState == ActionState.Attacking)
+        if (isAttack && !chargingLevel2)
         {
+            //Debug.Log("アタック１アニメーション開始");
             anim.SetBool("Attack1", true);
         }
         else
@@ -616,10 +643,21 @@ public class PlayerController : MonoBehaviour, IDamageReceiver
             anim.SetBool("Attack1", false);
         }
 
+        //アタック２
+        if (chargingLevel2)
+        {
+            //Debug.Log("アタック２アニメーション開始");
+            anim.SetBool("Attack2", true);
+        }
+        else
+        {
+            anim.SetBool("Attack2", false);
+        }
+
         //アタック３
         if (chargingLevel3 && doAttack3)
         {
-            //Debug.Log("アタック３アニメーション");
+            Debug.Log("アタック３アニメーション");
             anim.SetBool("Attack3", true);
         }
         else
@@ -646,7 +684,42 @@ public class PlayerController : MonoBehaviour, IDamageReceiver
         }
     }
 
-    private void Attack1()
+    private void Charging2() //アタック２のためのチャージ処理
+    {
+        if (hitNumber <= 0)
+        {
+            return;
+        }
+
+        attack2Timer += Time.fixedDeltaTime;
+
+        if (timeUntillAttack2 - attack2Timer >= 0f && hitNumberUntllAttack2 - hitNumber <= 0) //時間内に一定回数以上の連打
+        {
+            chargingLevel2 = true;
+            //Debug.Log("チャージ２完了");
+        }
+        else if (timeUntillAttack2 - attack2Timer < 0f)
+        {
+            hitNumber = 0;
+            attack2Timer = 0f;
+        }
+    }
+
+    private void Charging3() //アタック３のためのチャージ処理
+    {
+        if (chargingForAttack3)
+        {
+            chargingTimeer += Time.fixedDeltaTime;
+        }
+
+        if (chargingTimeUntillAttack3 - chargingTimeer <= 0f)
+        {
+            chargingLevel3 = true;
+            Debug.Log("チャージ３完了");
+        }
+    }
+
+    private void Attack1() //アタック１の判定を出す(アタック１のアニメーションの途中で呼び出される)
     {
         Debug.Log("アタック１");
 
@@ -663,47 +736,47 @@ public class PlayerController : MonoBehaviour, IDamageReceiver
         }
     }
 
-    private void Attack2()
+    private void Attack2() //アタック２の判定を出す(アタック２のアニメーションの途中で呼び出される)
     {
-        
-    }
-
-    private void Charging3() //アタック３のためのチャージ
-    {
-        if (chargingForAttack3)
+        if (!chargingLevel2)
         {
-            chargingTimeer += Time.fixedDeltaTime;
+            return;
         }
 
-        if (chargingTimeUntillAttack3 - chargingTimeer <= 0f)
+        Debug.Log("アタック２");
+        Collider2D hit2 = Physics2D.OverlapCircle(new Vector2(transform.position.x + attack2Position.x * moveInputX, transform.position.y + attack2Position.y), attack2Range, enemyLayer);
+
+        if (hit2 != null)
         {
-            chargingLevel3 = true;
-            //Debug.Log("チャージ３完了");
+            Damageable target = hit2.GetComponentInParent<Damageable>();
+            if (target != null)
+            {
+                Vector2 knockBack = new Vector2(Mathf.Abs(playerGiveKnockBack2.x) * moveInputX, playerGiveKnockBack2.y);
+                target.TakeDamage(playerAttack2Damage, knockBack, playerAttack2InvincibleTime);
+            }
         }
     }
 
-    private void Attack3() //攻撃判定を出す(アタック３のアニメーションの途中で呼び出される)
+    private void Attack3() //アタック３の判定を出す(アタック３のアニメーションの途中で呼び出される)
     {
-        if (chargingLevel3 && doAttack3)
+        Debug.Log("アタック３");
+        Collider2D hit3 = Physics2D.OverlapCircle(new Vector2(transform.position.x + attack3Position.x * moveInputX, transform.position.y + attack3Position.y), attack3Range, enemyLayer);
+        chargingForAttack3 = false;
+
+        if (hit3 != null)
         {
-            Debug.Log("アタック３");
-            Collider2D hit3 = Physics2D.OverlapCircle(new Vector2(transform.position.x + attack3Position.x * moveInputX, transform.position.y + attack3Position.y), attack3Range, enemyLayer);
-
-            if (hit3 != null)
+            Damageable target = hit3.GetComponentInParent<Damageable>();
+            if (target != null)
             {
-                Damageable target = hit3.GetComponentInParent<Damageable>();
-                if (target != null)
-                {
-                    Vector2 knockBack = new Vector2(Mathf.Abs(playerGiveKnockBack3.x) * moveInputX, playerGiveKnockBack3.y);
-                    target.TakeDamage(playerAttack3Damage, knockBack, playerAttack3InvincibleTime);
+                Vector2 knockBack = new Vector2(Mathf.Abs(playerGiveKnockBack3.x) * moveInputX, playerGiveKnockBack3.y);
+                target.TakeDamage(playerAttack3Damage, knockBack, playerAttack3InvincibleTime);
 
-                    Debug.Log("アタック３成功");
-                }
+                Debug.Log("アタック３成功");
             }
-            else
-            {
-                Debug.Log("アタック３失敗");
-            }
+        }
+        else
+        {
+            Debug.Log("アタック３失敗");
         }
     }
 
@@ -712,18 +785,27 @@ public class PlayerController : MonoBehaviour, IDamageReceiver
         Debug.Log("アタック１アニメーション終了");
         isAttack = false;
     }
+    private void afterAttack2()
+    {
+        Debug.Log("アタック２アニメーション終了");
+        hitNumber = 0;
+        attack2Timer = 0f;
+
+        chargingLevel2 = false;
+        isAttack = false; //攻撃キーの連打でアタック１が出ないようにするため
+    }
     private void afterAtack3()
     {
         Debug.Log("アタック３アニメーション終了");
         doAttack3 = false;
         chargingLevel3 = false;
-        chargingForAttack3 = false;
         chargingTimeer = 0f;
     }
 
-    private void OnDrawGizmosSelected()
+    private void OnDrawGizmosSelected() //攻撃範囲の図示
      { 
         Gizmos.DrawWireSphere( new Vector2(transform.position.x + attack1Position.x * moveInputX, transform.position.y + attack1Position.y), attack1Range );
+        Gizmos.DrawWireSphere( new Vector2(transform.position.x + attack2Position.x * moveInputX, transform.position.y + attack2Position.y), attack2Range );
         Gizmos.DrawWireSphere( new Vector2(transform.position.x + attack3Position.x * moveInputX, transform.position.y + attack3Position.y), attack3Range );
      }
 

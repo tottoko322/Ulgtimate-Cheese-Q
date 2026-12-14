@@ -9720,8 +9720,8 @@ Transform:
   m_GameObject: {fileID: 1745922055}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -4.16, y: -2.88, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_LocalPosition: {x: -4.1751, y: -2.88, z: 0}
+  m_LocalScale: {x: 0.9902, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 0}
@@ -9773,21 +9773,26 @@ MonoBehaviour:
   ledgeJumpPower: 10
   ledgeJumpHorizontalPower: 6
   ledgeJumpInputWindow: 5
-  playerHp: 10
-  attack1Range: 1
-  attack1Position: {x: 1, y: 0}
   playerAttack1Damage: 0
   playerGiveKnockBack1: {x: 0, y: 0}
   playerAttack1InvincibleTime: 0
-  timeUntillAttack2: 30
+  attack1Range: 1
+  attack1Position: {x: 1, y: 0}
+  playerAttack2Damage: 50
+  playerGiveKnockBack2: {x: 0, y: 0}
+  playerAttack2InvincibleTime: 0
+  attack2Range: 1.7
+  attack2Position: {x: 1, y: 0.3}
+  timeUntillAttack2: 2
   hitNumberUntllAttack2: 5
-  chargingTimeUntillAttack3: 2
-  playerAttack3Damage: 100
+  playerAttack3Damage: 0
   playerGiveKnockBack3: {x: 2, y: 2}
   playerAttack3InvincibleTime: 0
   attack3Range: 1.5
   attack3Position: {x: 0.7, y: 0.3}
+  chargingTimeUntillAttack3: 2
   hurtTime: 0
+  playerHp: 10
   evasionDistance: 3
   evasionSpeed: 6
 --- !u!114 &1745922061
@@ -10379,6 +10384,10 @@ PrefabInstance:
     - target: {fileID: 7393284672050839887, guid: e9425cbdf28fb994eb7ae1267f74266a, type: 3}
       propertyPath: m_Layer
       value: 8
+      objectReference: {fileID: 0}
+    - target: {fileID: 7393284672050839887, guid: e9425cbdf28fb994eb7ae1267f74266a, type: 3}
+      propertyPath: m_IsActive
+      value: 1
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
