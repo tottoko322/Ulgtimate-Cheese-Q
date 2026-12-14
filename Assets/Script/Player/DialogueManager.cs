@@ -8,6 +8,7 @@ using Unity.VisualScripting;
 public class DialogueManager : MonoBehaviour
 {
     [SerializeField] private InputActionAsset inputActions; //キーコンフィグ
+    [SerializeField] private PauseManager PauseMana;
     [SerializeField] private SignScript sS;
 
     [SerializeField] private RectTransform mainCharacter;
@@ -81,6 +82,11 @@ public class DialogueManager : MonoBehaviour
 
     void Update()
     {
+        if (PauseMana.isPaused) //ポーズ中の入力を無くす
+        {
+            return;
+        }
+
         if (sS.startDialogueAfterBotton && !isDialogue)
         {
             if (startDialogue.WasPressedThisFrame())
