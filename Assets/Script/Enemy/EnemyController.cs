@@ -324,9 +324,18 @@ public class EnemyController : MonoBehaviour, IDamageReceiver
     void Dead()
     {
         Debug.Log("enemyDie");
-        while(generatedObjects != null)
+
+        int debugwhile = 0;
+        while(generatedObjects.Count > 0)
         {
             Destroy(generatedObjects[0]);
+            generatedObjects.RemoveAt(0);
+            debugwhile++;
+            if(debugwhile >= 100)
+            {
+                Debug.LogWarning("while文が想定以上の回数繰り返されています");
+                Destroy(gameObject);
+            }
         }
         gameObject.SetActive(false);//Destroy()の方がいい説.
     }
@@ -347,7 +356,7 @@ public class EnemyController : MonoBehaviour, IDamageReceiver
             canChangeStatus = false;
 
             //オブジェクト生成の中断.
-            if(generatedObjects != null)
+            if(generatedObjects.Count > 0)
             {
                 List<int> removeindex = new List<int>();
 
@@ -357,7 +366,7 @@ public class EnemyController : MonoBehaviour, IDamageReceiver
                         Debug.LogWarning("存在しないオブジェクトが生成されています");
                         return;
                     case EnemyData.EnemyColor.Blue:
-                        for(int i = 0; i <= generatedObjects.Count; i++)
+                        for(int i = 0; i < generatedObjects.Count; i++)
                         {
                             RockBox rockBox = generatedObjects[i].GetComponent<RockBox>();
                             if (rockBox.isCreaking)
@@ -405,7 +414,7 @@ public class EnemyController : MonoBehaviour, IDamageReceiver
         hadGenerate = false;
         
         int debugwhile = 0;
-        while(generatedObjects != null)//Listの各要素がnullのとき反応しないかが不安.
+        while(generatedObjects.Count > 0)//Listの各要素がnullのとき反応しないかが不安.
         {
             Destroy(generatedObjects[0]);
             generatedObjects.RemoveAt(0);
@@ -479,7 +488,7 @@ public class EnemyController : MonoBehaviour, IDamageReceiver
         {
             for(int i = 0; i < dataofenemy.enemyAttackObj.Length; i++)
             {
-                Instantiate(dataofenemy.enemyAttackObj[i],playertransform.position + dataofenemy.enemyObjPopOffsetFromEnemy[i],Quaternion.identity);
+                Instantiate(dataofenemy.enemyAttackObj[i],transform.position + dataofenemy.enemyObjPopOffsetFromEnemy[i],Quaternion.identity);
             }
             hadGenerate = true;
             passTimeAfterAttackGenarate = 0f;
@@ -489,31 +498,31 @@ public class EnemyController : MonoBehaviour, IDamageReceiver
     {
         Debug.Log("DebugAttack()が呼び出されました");
         if(passTimeAfterAttackHit < dataofenemy.enemyHitTime)
-            {
+        {
                 passTimeAfterAttackHit += Time.deltaTime;
-            }
-            else if(!hasHitedEnemyAttack)
-            {
-                Collider2D hit = Physics2D.OverlapCircle(transform.position,dataofenemy.enemyHitRange,playerLayer);
-                distanceX = playertransform.position.x - transform.position.x;
-                if(hit != null && Vector2.Angle(transform.right,playertransform.position - transform.position) <= dataofenemy.enemyHitAngle)
-                {
-                    hasHitedEnemyAttack = true;
-                }
-                if(hasHitedEnemyAttack)
-                {
-                    Damageable target = hit.GetComponentInParent<Damageable>();
-                    if(target != null)
-                    {
-                        target.TakeDamage(dataofenemy.enemyAttack, dataofenemy.enemyGiveKnockBack*new Vector2(adjustFace,1),dataofenemy.enemyAttackInvincibleTime);
-                        Debug.Log("AttackSuccsess");
-                    }
-                }
-            }
-            else
+        }
+        else if(!hasHitedEnemyAttack)
+        {
+            Collider2D hit = Physics2D.OverlapCircle(transform.position,dataofenemy.enemyHitRange,playerLayer);
+            distanceX = playertransform.position.x - transform.position.x;
+            if(hit != null && Vector2.Angle(transform.right,playertransform.position - transform.position) <= dataofenemy.enemyHitAngle)
             {
                 hasHitedEnemyAttack = true;
             }
+            if(hasHitedEnemyAttack)
+            {
+                Damageable target = hit.GetComponentInParent<Damageable>();
+                if(target != null)
+                {
+                    target.TakeDamage(dataofenemy.enemyAttack, dataofenemy.enemyGiveKnockBack*new Vector2(adjustFace,1),dataofenemy.enemyAttackInvincibleTime);
+                    Debug.Log("AttackSuccsess");
+                }
+            }
+        }
+        else
+        {
+            hasHitedEnemyAttack = true;
+        }
     }
 
     //debug用
