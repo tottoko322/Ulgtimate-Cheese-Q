@@ -13,7 +13,9 @@ GameObject:
   - component: {fileID: 2464158023455904133}
   - component: {fileID: 4328151934448373354}
   - component: {fileID: 838123304809606396}
-  m_Layer: 0
+  - component: {fileID: -2952670652474143236}
+  - component: {fileID: 7457795264136377241}
+  m_Layer: 8
   m_Name: Enemy_blue
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -82,7 +84,7 @@ SpriteRenderer:
   m_GlobalIlluminationMeshLod: 0
   m_SortingLayerID: 0
   m_SortingLayer: 0
-  m_SortingOrder: 0
+  m_SortingOrder: 3
   m_MaskInteraction: 0
   m_Sprite: {fileID: 5146459680796725552, guid: 1e0a3f9c47fe4eb44997cdb0ed05afe5, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
@@ -106,7 +108,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 21a80257d73ba394d9bd988027f356c0, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemyData
-  EnemyCurrentColor: 0
+  EnemyCurrentColor: 1
   enemyHp: 100
   enemySpeed: 1
   enemyAttack: 1
@@ -119,10 +121,14 @@ MonoBehaviour:
   enemyHitAngle: 180
   enemyHitTime: 0.8333333
   enemyCooltime: 2
-  enemyAttackObj: []
-  enemyObjPopOffsetFromPlayer: []
+  enemyAttackObj:
+  - {fileID: 4139119578067079245, guid: ea9d42ed092634e4d91915147a325a07, type: 3}
+  - {fileID: 4139119578067079245, guid: ea9d42ed092634e4d91915147a325a07, type: 3}
+  enemyObjPopOffsetFromPlayer:
+  - {x: 1, y: 0, z: 0}
+  - {x: -1, y: 0, z: 0}
   enemyObjPopOffsetFromEnemy: []
-  enemyObjPopTiming: 0
+  enemyObjPopTiming: 2.5
   enemyDetectAnimationTime: 0
   enemyAttackAnimationTime: 1.5
   enemyHurtAnimationTime: 0.5
@@ -141,10 +147,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 111ad7613bda4bb4ab66191aef14ae9e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemyController
-  dataofenemy: {fileID: 0}
+  dataofenemy: {fileID: 2464158023455904133}
   playertransform: {fileID: 0}
-  enemyrb: {fileID: 0}
-  enemyanim: {fileID: 0}
+  enemyrb: {fileID: 7457795264136377241}
+  enemyanim: {fileID: 838123304809606396}
   playerLayer:
     serializedVersion: 2
     m_Bits: 128
@@ -177,3 +183,76 @@ Animator:
   m_AllowConstantClipSamplingOptimization: 1
   m_KeepAnimatorStateOnDisable: 0
   m_WriteDefaultValuesOnDisable: 0
+--- !u!61 &-2952670652474143236
+BoxCollider2D:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7882113563007020431}
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Density: 1
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_ForceSendLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_ForceReceiveLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_ContactCaptureLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_CallbackLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_IsTrigger: 0
+  m_UsedByEffector: 0
+  m_CompositeOperation: 0
+  m_CompositeOrder: 0
+  m_Offset: {x: 0, y: 0}
+  m_SpriteTilingProperty:
+    border: {x: 0, y: 0, z: 0, w: 0}
+    pivot: {x: 0.5, y: 0.5}
+    oldSize: {x: 12.369999, y: 14.799999}
+    newSize: {x: 12.369999, y: 14.799999}
+    adaptiveTilingThreshold: 0.5
+    drawMode: 0
+    adaptiveTiling: 0
+  m_AutoTiling: 0
+  m_Size: {x: 12.369999, y: 14.799999}
+  m_EdgeRadius: 0
+--- !u!50 &7457795264136377241
+Rigidbody2D:
+  serializedVersion: 5
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7882113563007020431}
+  m_BodyType: 0
+  m_Simulated: 1
+  m_UseFullKinematicContacts: 0
+  m_UseAutoMass: 0
+  m_Mass: 1
+  m_LinearDamping: 0
+  m_AngularDamping: 0.05
+  m_GravityScale: 1
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 128
+  m_Interpolate: 0
+  m_SleepingMode: 1
+  m_CollisionDetection: 0
+  m_Constraints: 0
