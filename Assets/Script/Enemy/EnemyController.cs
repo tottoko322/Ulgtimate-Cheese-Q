@@ -377,7 +377,7 @@ public class EnemyController : MonoBehaviour, IDamageReceiver
                             }
                         }
                         int debugwhile = 0;
-                        while(removeindex != null)
+                        while(removeindex.Count > 0)
                         {
                             generatedObjects.RemoveAt(removeindex[0]);
                             removeindex.RemoveAt(0);
