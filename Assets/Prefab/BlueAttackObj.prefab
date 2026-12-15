@@ -87,7 +87,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c39a8e7f328c8f54fa663b52c513f8ba, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::RockBox
-  isCreaking: 0
+  popRockTiming: 0
   col: {fileID: 0}
   sr: {fileID: 0}
 --- !u!212 &8729764394951550939

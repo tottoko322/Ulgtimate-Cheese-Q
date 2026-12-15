@@ -1,12 +1,18 @@
+using System;
 using UnityEngine;
+using UnityEngine.UIElements;
 
 public class RockBox : MonoBehaviour
 {
     public bool isCreaking{get ; private set;}
     [SerializeField] private float popRockTiming;
     private float passTimeGenerated;
+    [SerializeField] private Vector3 rayOffset;
+    [SerializeField] private float rayLength;
+    [SerializeField] private Vector2 boundForce;
     [SerializeField] private BoxCollider2D col;
     [SerializeField] private SpriteRenderer sr;
+    [SerializeField] private LayerMask playerlayer;
 
     
 
@@ -41,5 +47,16 @@ public class RockBox : MonoBehaviour
         }
     }
 
-    void Rock(){}
+    void Rock()
+    {
+        RaycastHit2D hit = Physics2D.Raycast(transform.position + rayOffset, Vector2.up, rayLength, playerlayer);
+        if(hit)
+        {
+            hit.rigidbody.AddForce(boundForce,ForceMode2D.Impulse);
+        }
+        else
+        {
+            hit = Physics2D.Raycast(transform.position + Vector3.Scale(rayOffset,new Vector3(-1,1,1)) , Vector2.up, rayLength, playerlayer);
+        }
+    }
 }
