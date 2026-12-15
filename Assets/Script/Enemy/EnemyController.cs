@@ -1,5 +1,4 @@
 using System.Collections.Generic;
-using Unity.VisualScripting;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -371,7 +370,6 @@ public class EnemyController : MonoBehaviour, IDamageReceiver
                             RockBox rockBox = generatedObjects[i].GetComponent<RockBox>();
                             if (rockBox.isCreaking)
                             {
-                                if(generatedObjects[i] == null){Debug.LogWarning("一時保存データの削除に失敗しています");break;}//breakでいいのか？switch文からの考察、一回放置.
                                 Destroy(generatedObjects[i]);
                                 removeindex.Add(i);//iを引けばいらない可能性。Countが変化するかと変化したときの影響を正確に判断できないため保留.
                             }
