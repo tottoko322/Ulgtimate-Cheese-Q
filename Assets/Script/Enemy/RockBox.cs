@@ -14,8 +14,13 @@ public class RockBox : MonoBehaviour
     void Start()
     {
         Collider2D hit = Physics2D.OverlapBox(transform.position,col.size,0f);
-        if(hit != null){Destroy(gameObject);}
+        if(hit != null)
+        {
+            Debug.Log("ひびの生成に失敗しました");
+            Destroy(gameObject);
+        }
         isCreaking = true;
+        Debug.Log("ひびの生成に成功しました");
     }
 
     // Update is called once per frame
@@ -27,6 +32,7 @@ public class RockBox : MonoBehaviour
             if(passTimeGenerated >= popRockTiming)
             {
                 isCreaking = false;
+                Debug.Log("岩が出現します");
             }
         }
         else
@@ -35,6 +41,5 @@ public class RockBox : MonoBehaviour
         }
     }
 
-    void Creaking(){}
     void Rock(){}
 }
