@@ -3918,7 +3918,7 @@ Transform:
   m_GameObject: {fileID: 568492164}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -10.108, y: 3.576, z: 0}
+  m_LocalPosition: {x: -10.109, y: 3.576, z: 0}
   m_LocalScale: {x: 5, y: 0.092413254, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -9934,7 +9934,7 @@ Transform:
   m_GameObject: {fileID: 1745922055}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -4.1751, y: -2.88, z: 0}
+  m_LocalPosition: {x: -4.05, y: -2.84, z: 0}
   m_LocalScale: {x: 0.9902, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -9980,7 +9980,7 @@ MonoBehaviour:
   wallKickForce: 6
   wallRayLength: 1
   detachWallMultiplier: 0
-  ledgeClimbUpSpeed: 5
+  ledgeClimbUpSpeed: 4
   ledgeClimbForwardSpeed: 3
   ledgeJumpUpTime: 0.3
   ledgeJumpHorizontalTime: 0.4

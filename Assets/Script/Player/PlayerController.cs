@@ -353,6 +353,11 @@ public class PlayerController : MonoBehaviour, IDamageReceiver
             return;
         }
 
+        if (CurrentLocomotionState == LocomotionState.ClimbingLedge)
+        {
+            
+        }
+
         //アタックの入力
         if (attack.WasPressedThisFrame())
         {
@@ -492,19 +497,13 @@ public class PlayerController : MonoBehaviour, IDamageReceiver
         {
             CurrentLocomotionState = LocomotionState.WallCling;
         }
-        else //isGrounded,isTouchingWallがfalseならば足場状態Airborneへ
-        {
-            CurrentLocomotionState = LocomotionState.Airborne;
-        }
-
-        if (canLedgeClimb)
+        else if (canLedgeClimb)
         {
             CurrentLocomotionState = LocomotionState.ClimbingLedge;
         }
-        if (hasLedgeJumped)
+        else //isGrounded,isTouchingWallがfalseならば足場状態Airborneへ
         {
             CurrentLocomotionState = LocomotionState.Airborne;
-            hasLedgeJumped = false;
         }
     }
 
@@ -592,6 +591,17 @@ public class PlayerController : MonoBehaviour, IDamageReceiver
         {
             anim.SetBool("WallRun", false);
             anim.SetBool("Wall", false);
+        }
+
+        //崖上がり
+        if (CurrentLocomotionState == LocomotionState.ClimbingLedge)
+        {
+            transform.localScale = new Vector3(wallDirection, 1, 1);
+            anim.SetBool("WallUp", true);
+        }
+        else
+        {
+            anim.SetBool("WallUp", false);
         }
 
         //ジャンプ後、落下
@@ -938,7 +948,7 @@ public class PlayerController : MonoBehaviour, IDamageReceiver
                 if (airJumpStateBeforeFastFalling == false) //空中ジャンプが使用されていないとき、空中ジャンプの回復
                 {
                     hasUsedAirJump = false;
-                    Debug.Log("ジャンプ回復");
+                    //Debug.Log("ジャンプ回復");
                 }
             }
         }
@@ -1002,41 +1012,43 @@ public class PlayerController : MonoBehaviour, IDamageReceiver
 
     private void StartLedgeClimb() //ClimbongLedgeへ状態変化
     {
-        if (CurrentLocomotionState == LocomotionState.Airborne && (isAtLeftLedge||isAtRightLedge) && moveInput.y > 0)
+        if ((isAtLeftLedge||isAtRightLedge) && moveInput.y > 0)
         {
             canLedgeClimb = true;
+            //Debug.Log("崖上がり");
         }
     }
 
-    private void HandleLedgeClimb() //よじ登り小ジャンプ
+    private void HandleLedgeClimb() //崖上がり
     {
-        if (hasLedgeJumped)
+        if (CurrentLocomotionState != LocomotionState.ClimbingLedge || hasLedgeJumped)
         {
             return;
         }
 
-        if (CurrentLocomotionState == LocomotionState.ClimbingLedge)
-        {
-            ledgeClimbDuration += Time.fixedDeltaTime; //上方向に速度を加える時間のタイマー
+        ledgeClimbDuration += Time.fixedDeltaTime; //上方向に速度を加える時間のタイマー
  
-            if (ledgeClimbDuration < ledgeJumpUpTime) //ある一定時間まで上方向に上昇
-            {
-                rb.linearVelocity = new Vector2(0f, ledgeClimbUpSpeed);
-            }
-            else if (ledgeJumpUpTime <= ledgeClimbDuration && ledgeClimbDuration < ledgeJumpHorizontalTime)
-            {
-                rb.linearVelocity = new Vector2(wallDirection * ledgeClimbForwardSpeed, rb.linearVelocity.y);
-            }
+        if (ledgeClimbDuration < ledgeJumpUpTime) //ある一定時間まで上方向に上昇
+        {
+            rb.linearVelocity = new Vector2(0f, ledgeClimbUpSpeed);
+            Debug.Log("縦");
+        }
+        else if (ledgeJumpUpTime <= ledgeClimbDuration && ledgeClimbDuration < ledgeJumpHorizontalTime)
+        {
+            rb.linearVelocity = new Vector2(wallDirection * ledgeClimbForwardSpeed, 0f);
+            //hasLedgeJumped = true;
+            Debug.Log("横方向");
         }
     }
 
     private void CompleteLedgeClimb()
     {
-        if (isGrounded)
+        if (CurrentLocomotionState == LocomotionState.Grounded || CurrentLocomotionState == LocomotionState.WallCling)
         {
             canLedgeClimb = false; //壁よじ登りの終わり
             hasLedgeJumped = false; //ledgejumpの回復
             ledgeClimbDuration = 0f; //壁よじ登りのタイマー0へ
+            //Debug.Log("回復");
         }
     }
 
@@ -1049,9 +1061,8 @@ public class PlayerController : MonoBehaviour, IDamageReceiver
 
         if (0.3f < ledgeJumpTimer && ledgeJumpTimer < ledgeJumpInputWindow && jumpPressed)
         {
-            rb.linearVelocity = new Vector2(-wallDirection * ledgeJumpHorizontalPower, ledgeJumpPower);
+            rb.linearVelocity = new Vector2(rb.linearVelocityX, ledgeJumpPower);
 
-            hasLedgeJumped = true;
             canLedgeClimb = false;
 
             ledgeClimbDuration = 0f;
