@@ -9987,7 +9987,7 @@ MonoBehaviour:
   ledgeJumpPower: 10
   ledgeJumpHorizontalPower: 6
   ledgeJumpInputWindow: 5
-  playerAttack1Damage: 0
+  playerAttack1Damage: 50
   playerGiveKnockBack1: {x: 0, y: 0}
   playerAttack1InvincibleTime: 0
   attack1Range: 1
@@ -9997,14 +9997,14 @@ MonoBehaviour:
   playerAttack2InvincibleTime: 0
   attack2Range: 1.7
   attack2Position: {x: 1, y: 0.3}
-  timeUntillAttack2: 2
-  hitNumberUntllAttack2: 5
+  timeUntillAttack2: 0.4230769
+  hitNumberUntllAttack2: 2
   playerAttack3Damage: 0
   playerGiveKnockBack3: {x: 2, y: 2}
   playerAttack3InvincibleTime: 0
   attack3Range: 1.5
   attack3Position: {x: 0.7, y: 0.3}
-  chargingTimeUntillAttack3: 2
+  chargingTimeUntillAttack3: 0.35
   hurtTime: 0
   playerHp: 10
   evasionDistance: 3

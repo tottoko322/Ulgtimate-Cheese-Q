@@ -130,7 +130,7 @@ public class PlayerController : MonoBehaviour, IDamageReceiver
     [SerializeField]
     [Tooltip("1段目の攻撃でプレイヤーが与えるノックバックの大きさ")]
     private Vector2 playerGiveKnockBack1; 
-    [SerializeField] 
+    [SerializeField]
     [Tooltip("1段目の攻撃でプレイヤーが与える無敵時間")]
     private float playerAttack1InvincibleTime; 
     [SerializeField]
@@ -229,15 +229,17 @@ public class PlayerController : MonoBehaviour, IDamageReceiver
     private bool playerDamaged;
     private float hurtTimer;
     private bool isAttack;
+    private bool canAttack;
 
     private float attack2Timer;
     private int hitNumber = 0;
     private bool chargingLevel2;
+    private bool canAttack2;
 
     private bool chargingForAttack3;
-    private float chargingTimeer;
+    private float charging3Timer;
     private bool chargingLevel3;
-    private bool doAttack3;
+    private bool canAttack3;
 
     private bool isEvasion;
     private bool canEvasion = true;
@@ -326,10 +328,12 @@ public class PlayerController : MonoBehaviour, IDamageReceiver
         //Debug.Log(canGroundJump);
         //Debug.Log(isAttack);
         //Debug.Log(hitNumber);
-        //Debug.Log(chargingLevel3);
+        //Debug.Log(chargingLevel2);
         //Debug.Log(doAttack3);
         //Debug.Log(chargingLevel3);
         //Debug.Log(hitNumber);
+        //Debug.Log(isEvasion);
+        //Debug.Log(charging3Timer);
 
         UpdateAnimation();
     }
@@ -359,21 +363,22 @@ public class PlayerController : MonoBehaviour, IDamageReceiver
         }
 
         //アタックの入力
-        if (attack.WasPressedThisFrame())
+        if (attack.WasPressedThisFrame() && canAttack)
         {
             isAttack = true;
 
             hitNumber ++;
-
-            doAttack3 = false;
         }
 
-        chargingForAttack3 = attack.IsPressed();
-
-        if (attack.WasReleasedThisFrame())
+        if (attack.IsPressed() && isAttack) //アタック３の溜め
         {
-            doAttack3 = true;
-            chargingTimeer = 0f;
+            chargingForAttack3 = true;
+        }
+        else
+        {
+            chargingForAttack3 = false;
+
+            charging3Timer = 0f;
         }
 
         //左右移動、ジャンプ、壁離れの入力
@@ -492,18 +497,26 @@ public class PlayerController : MonoBehaviour, IDamageReceiver
             hasUsedAirJump = false; //空中ジャンプの復活
             isFastFalling = false; //急降下の復活
             wallDirection = 0;
+
+            canAttack = true;
         }
         else if (isRightTouchingWall || isLeftTouchingWall) //isTouchingWallがtrueならば足場状態WallClingへ
         {
             CurrentLocomotionState = LocomotionState.WallCling;
+
+            canAttack = true;
         }
         else if (canLedgeClimb)
         {
             CurrentLocomotionState = LocomotionState.ClimbingLedge;
+
+            canAttack = false;
         }
         else //isGrounded,isTouchingWallがfalseならば足場状態Airborneへ
         {
             CurrentLocomotionState = LocomotionState.Airborne;
+
+            canAttack = true;
         }
     }
 
@@ -514,7 +527,7 @@ public class PlayerController : MonoBehaviour, IDamageReceiver
             CurrentActionState = ActionState.Dead;
             Debug.Log("死亡");
         }
-        else if (isAttack || (chargingLevel3 && doAttack3))
+        else if (isAttack || chargingLevel3)
         {
             CurrentActionState = ActionState.Attacking;
         }
@@ -632,9 +645,12 @@ public class PlayerController : MonoBehaviour, IDamageReceiver
         }
 
         //回避
-        if (isEvasion)
+        if (isEvasion && !chargingLevel2)
         {
+            Debug.Log("回避アニメーション開始");
             transform.localScale = new Vector3(moveInputX, 1, 1);
+
+            //anim.SetBool("Attack1", false);
             anim.SetBool("Dash", true);
         }
         else
@@ -643,10 +659,19 @@ public class PlayerController : MonoBehaviour, IDamageReceiver
         }
 
         //アタック１
-        if (isAttack && !chargingLevel2)
+        if (isAttack && canAttack)
         {
             //Debug.Log("アタック１アニメーション開始");
             anim.SetBool("Attack1", true);
+
+            if (CurrentLocomotionState == LocomotionState.WallCling)
+            {
+                moveInputX = -wallDirection;
+                transform.localScale = new Vector3(-moveInputX, 1f, 1f); //壁張り付き中に攻撃初段を出したときの向きの調整
+
+                transform.position += new Vector3(-wallDirection * 0.3f, 0f, 0f); //壁から離れた後に攻撃初段
+                Debug.Log("壁張り付き中に攻撃初段");
+            }
         }
         else
         {
@@ -654,7 +679,7 @@ public class PlayerController : MonoBehaviour, IDamageReceiver
         }
 
         //アタック２
-        if (chargingLevel2)
+        if (canAttack2)
         {
             //Debug.Log("アタック２アニメーション開始");
             anim.SetBool("Attack2", true);
@@ -665,10 +690,11 @@ public class PlayerController : MonoBehaviour, IDamageReceiver
         }
 
         //アタック３
-        if (chargingLevel3 && doAttack3)
+        if (canAttack3)
         {
             Debug.Log("アタック３アニメーション");
             anim.SetBool("Attack3", true);
+            anim.SetBool("Attack2", false);
         }
         else
         {
@@ -706,7 +732,10 @@ public class PlayerController : MonoBehaviour, IDamageReceiver
         if (timeUntillAttack2 - attack2Timer >= 0f && hitNumberUntllAttack2 - hitNumber <= 0) //時間内に一定回数以上の連打
         {
             chargingLevel2 = true;
-            //Debug.Log("チャージ２完了");
+            Debug.Log("チャージ２完了");
+
+            hitNumber = 0;
+            attack2Timer = 0f;
         }
         else if (timeUntillAttack2 - attack2Timer < 0f)
         {
@@ -719,10 +748,10 @@ public class PlayerController : MonoBehaviour, IDamageReceiver
     {
         if (chargingForAttack3)
         {
-            chargingTimeer += Time.fixedDeltaTime;
+            charging3Timer += Time.fixedDeltaTime;
         }
 
-        if (chargingTimeUntillAttack3 - chargingTimeer <= 0f)
+        if (chargingTimeUntillAttack3 - charging3Timer <= 0f)
         {
             chargingLevel3 = true;
             Debug.Log("チャージ３完了");
@@ -742,6 +771,7 @@ public class PlayerController : MonoBehaviour, IDamageReceiver
             {
                 Vector2 knockBack = new Vector2(Mathf.Abs(playerGiveKnockBack1.x) * moveInputX, playerGiveKnockBack1.y);
                 target.TakeDamage(playerAttack1Damage, knockBack, playerAttack1InvincibleTime);
+                Debug.Log(playerAttack1Damage);
             }
         }
     }
@@ -763,6 +793,7 @@ public class PlayerController : MonoBehaviour, IDamageReceiver
             {
                 Vector2 knockBack = new Vector2(Mathf.Abs(playerGiveKnockBack2.x) * moveInputX, playerGiveKnockBack2.y);
                 target.TakeDamage(playerAttack2Damage, knockBack, playerAttack2InvincibleTime);
+                Debug.Log(playerAttack2Damage);
             }
         }
     }
@@ -794,6 +825,28 @@ public class PlayerController : MonoBehaviour, IDamageReceiver
     {
         Debug.Log("アタック１アニメーション終了");
         isAttack = false;
+
+        //アタック３への派生
+        if (chargingLevel3)
+        {
+            canAttack3 = true;
+        }
+        //アタック２への派生
+        else if (chargingLevel2 && isEvasion) //アタック２ではなく回避
+        {
+            chargingLevel2 = false;
+            canAttack2 = false;
+
+            hitNumber = 0;
+            attack2Timer = 0f;
+
+            Debug.Log("アタック２ではなく回避に派生");
+        }
+        else if (chargingLevel2) //アタック２へ
+        {
+            canAttack2 = true;
+            Debug.Log("攻撃２可能");
+        }
     }
     private void afterAttack2()
     {
@@ -802,14 +855,18 @@ public class PlayerController : MonoBehaviour, IDamageReceiver
         attack2Timer = 0f;
 
         chargingLevel2 = false;
+        canAttack2 = false;
         isAttack = false; //攻撃キーの連打でアタック１が出ないようにするため
     }
     private void afterAtack3()
     {
         Debug.Log("アタック３アニメーション終了");
-        doAttack3 = false;
+        canAttack3 = false;
         chargingLevel3 = false;
-        chargingTimeer = 0f;
+        chargingLevel2 = false; //アタック３中にチャージ２完了しても無効
+        charging3Timer = 0f;
+
+        isAttack = false;
     }
 
     private void OnDrawGizmosSelected() //攻撃範囲の図示
@@ -861,7 +918,7 @@ public class PlayerController : MonoBehaviour, IDamageReceiver
                 rb.AddForce(Vector2.down * fallPower, ForceMode2D.Impulse);
                 rb.linearVelocity = new Vector2(rb.linearVelocity.x, Mathf.Max(rb.linearVelocity.y, -fastFallSpeed));
 
-                Debug.Log("落下調節");
+                //Debug.Log("落下調節");
 
                 jumpReleased = false;
             }
@@ -1100,6 +1157,7 @@ public class PlayerController : MonoBehaviour, IDamageReceiver
         //攻撃、被弾、死亡中、崖のぼり小ジャンプ中は使えない
         if (isEvasion && CurrentLocomotionState != LocomotionState.ClimbingLedge && CurrentActionState == ActionState.Nomal)
         {
+            Debug.Log("回避開始");
             canEvasion = false;
 
             //回避の残りの距離
@@ -1118,6 +1176,10 @@ public class PlayerController : MonoBehaviour, IDamageReceiver
 
                 rb.linearVelocityX = 0f;
             }
+        }
+        else if (!chargingLevel2) //２段目の攻撃ではなく、回避に派生するため
+        {
+            isEvasion = false;
         }
 
         //回避の再使用

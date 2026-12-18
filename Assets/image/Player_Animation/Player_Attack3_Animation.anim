@@ -48,8 +48,6 @@ AnimationClip:
       value: {fileID: 21300000, guid: 6f61ba71a41045644a55825e3b71791c, type: 3}
     - time: 1.0833334
       value: {fileID: 21300000, guid: 0e54d38450e9fcd43a6c52ec0f7b9a05, type: 3}
-    - time: 1.1666666
-      value: {fileID: 21300000, guid: e9ab861126269e04f9636125e8e97e33, type: 3}
     attribute: m_Sprite
     path: 
     classID: 212
@@ -86,13 +84,12 @@ AnimationClip:
     - {fileID: 21300000, guid: 533dc91d17fb9a7498af45725c028c96, type: 3}
     - {fileID: 21300000, guid: 6f61ba71a41045644a55825e3b71791c, type: 3}
     - {fileID: 21300000, guid: 0e54d38450e9fcd43a6c52ec0f7b9a05, type: 3}
-    - {fileID: 21300000, guid: e9ab861126269e04f9636125e8e97e33, type: 3}
   m_AnimationClipSettings:
     serializedVersion: 2
     m_AdditiveReferencePoseClip: {fileID: 0}
     m_AdditiveReferencePoseTime: 0
     m_StartTime: 0
-    m_StopTime: 1.1833333
+    m_StopTime: 1.1
     m_OrientationOffsetY: 0
     m_Level: 0
     m_CycleOffset: 0
@@ -119,7 +116,7 @@ AnimationClip:
     floatParameter: 0
     intParameter: 0
     messageOptions: 0
-  - time: 1.1666666
+  - time: 1.0833334
     functionName: afterAtack3
     data: 
     objectReferenceParameter: {fileID: 0}
