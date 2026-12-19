@@ -9987,12 +9987,12 @@ MonoBehaviour:
   ledgeJumpPower: 10
   ledgeJumpHorizontalPower: 6
   ledgeJumpInputWindow: 5
-  playerAttack1Damage: 50
+  playerAttack1Damage: 0
   playerGiveKnockBack1: {x: 0, y: 0}
   playerAttack1InvincibleTime: 0
   attack1Range: 1
   attack1Position: {x: 1, y: 0}
-  playerAttack2Damage: 50
+  playerAttack2Damage: 0
   playerGiveKnockBack2: {x: 0, y: 0}
   playerAttack2InvincibleTime: 0
   attack2Range: 1.7
@@ -10005,7 +10005,7 @@ MonoBehaviour:
   attack3Range: 1.5
   attack3Position: {x: 0.7, y: 0.3}
   chargingTimeUntillAttack3: 0.35
-  hurtTime: 0
+  hurtTime: 1
   playerHp: 10
   evasionDistance: 3
   evasionSpeed: 6
@@ -10591,6 +10591,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 6600283132805539086, guid: e9425cbdf28fb994eb7ae1267f74266a, type: 3}
+      propertyPath: enemyAttack
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 7393284672050839887, guid: e9425cbdf28fb994eb7ae1267f74266a, type: 3}
       propertyPath: m_Name
       value: Enemy_red
@@ -10601,7 +10605,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 7393284672050839887, guid: e9425cbdf28fb994eb7ae1267f74266a, type: 3}
       propertyPath: m_IsActive
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []

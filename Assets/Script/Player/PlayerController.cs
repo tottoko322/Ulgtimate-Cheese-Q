@@ -17,7 +17,6 @@ public class PlayerController : MonoBehaviour, IDamageReceiver
     public enum ActionState
     {
         Nomal,
-        Charging,
         Attacking,
         Hurt,
         Dead
@@ -296,16 +295,9 @@ public class PlayerController : MonoBehaviour, IDamageReceiver
         UpdateWallState();
         UpdateLocomotionState();
 
-        //Debug.Log(isAttack);
         UpdateActionState();
 
         PlayerDeathOrDamaged();
-
-        Charging2();
-        Charging3();
-
-        HandleGroundedMovement();
-        HandleAirMovement();
 
         Jump();
         StartFastFall();
@@ -313,12 +305,24 @@ public class PlayerController : MonoBehaviour, IDamageReceiver
         EnterWallCling();
         HandleWallMovement();
         DetachFromWall();
+
         StartLedgeClimb();
         HandleLedgeClimb();
         CompleteLedgeClimb();
         StartLedgeJump();
 
+        Charging2();
+        Charging3();
+
+        StartAttack();
+
         Evasion();
+
+        HandleGroundedMovement();
+        HandleAirMovement();
+
+        UpdateAnimation();
+
         //Debug.Log($"isAttack: {isAttack}, ActionState: {CurrentActionState}");
         //Debug.Log(CurrentLocomotionState);
         //Debug.Log(CurrentActionState);
@@ -334,8 +338,6 @@ public class PlayerController : MonoBehaviour, IDamageReceiver
         //Debug.Log(hitNumber);
         //Debug.Log(isEvasion);
         //Debug.Log(charging3Timer);
-
-        UpdateAnimation();
     }
 
     private void ReadInput() //入力取得
@@ -363,7 +365,7 @@ public class PlayerController : MonoBehaviour, IDamageReceiver
         }
 
         //アタックの入力
-        if (attack.WasPressedThisFrame() && canAttack)
+        if (attack.WasPressedThisFrame() && canAttack && CurrentLocomotionState != LocomotionState.ClimbingLedge)
         {
             isAttack = true;
 
@@ -403,11 +405,13 @@ public class PlayerController : MonoBehaviour, IDamageReceiver
         }
 
         //ジャンプの入力
-        if (canGroundJump || CurrentLocomotionState == LocomotionState.Airborne || CurrentLocomotionState == LocomotionState.ClimbingLedge)
+        if ((canGroundJump || CurrentLocomotionState == LocomotionState.Airborne || CurrentLocomotionState == LocomotionState.ClimbingLedge) && CurrentActionState != ActionState.Attacking)
         {
             if (jump.WasPressedThisFrame())
             {
                 jumpPressed = true;
+
+                Debug.Log("ジャンプ入力");
             }
 
             jumpHeld = jump.IsPressed();
@@ -430,7 +434,7 @@ public class PlayerController : MonoBehaviour, IDamageReceiver
         }
 
         //急降下の入力
-        if (fastFall.WasPressedThisFrame())
+        if (fastFall.WasPressedThisFrame() && CurrentActionState != ActionState.Attacking)
         {
             isFastFalling = true;
             airJumpStateBeforeFastFalling = hasUsedAirJump; //急降下前の空中ジャンプの使用の有無の記録
@@ -522,19 +526,14 @@ public class PlayerController : MonoBehaviour, IDamageReceiver
 
     private void UpdateActionState() //行動状態更新
     {
-        if (playerHp <= 0)
+        if (playerHp <= 0) //死亡
         {
             CurrentActionState = ActionState.Dead;
             Debug.Log("死亡");
         }
-        else if (isAttack || chargingLevel3)
-        {
-            CurrentActionState = ActionState.Attacking;
-        }
-        else if (playerDamaged)
+        else if (playerDamaged) //被弾
         {
             CurrentActionState = ActionState.Hurt;
-            //Debug.Log("被弾");
 
             hurtTimer += Time.fixedDeltaTime;
 
@@ -544,11 +543,11 @@ public class PlayerController : MonoBehaviour, IDamageReceiver
                 playerDamaged = false;
             }
         }
-        else if (chargingForAttack3)
+        else if (isAttack || canAttack2 || canAttack3) //攻撃
         {
-            CurrentActionState = ActionState.Charging;
+            CurrentActionState = ActionState.Attacking;
         }
-        else
+        else //通常
         {
             CurrentActionState = ActionState.Nomal;
 
@@ -659,7 +658,7 @@ public class PlayerController : MonoBehaviour, IDamageReceiver
         }
 
         //アタック１
-        if (isAttack && canAttack)
+        if (isAttack && canAttack && CurrentActionState != ActionState.Hurt)
         {
             //Debug.Log("アタック１アニメーション開始");
             anim.SetBool("Attack1", true);
@@ -679,7 +678,7 @@ public class PlayerController : MonoBehaviour, IDamageReceiver
         }
 
         //アタック２
-        if (canAttack2)
+        if (canAttack2 && CurrentActionState != ActionState.Hurt)
         {
             //Debug.Log("アタック２アニメーション開始");
             anim.SetBool("Attack2", true);
@@ -690,7 +689,7 @@ public class PlayerController : MonoBehaviour, IDamageReceiver
         }
 
         //アタック３
-        if (canAttack3)
+        if (canAttack3 && CurrentActionState != ActionState.Hurt)
         {
             Debug.Log("アタック３アニメーション");
             anim.SetBool("Attack3", true);
@@ -704,19 +703,36 @@ public class PlayerController : MonoBehaviour, IDamageReceiver
         //被弾
         if (CurrentActionState == ActionState.Hurt)
         {
-            anim.SetBool("Hit", true);
+            anim.SetBool("Hurt", true);
         }
         else
         {
-            anim.SetBool("Hit", false);
+            anim.SetBool("Hurt", false);
         }
     }
 
     private void PlayerDeathOrDamaged() //プレイヤーが死んだときや被弾したとき、移動や状態をリセット
     {
-        if (CurrentActionState == ActionState.Dead || CurrentActionState == ActionState.Hurt)
+        if (CurrentActionState == ActionState.Dead || CurrentActionState == ActionState.Hurt) //被弾すると攻撃に関する変数を初期化
         {
             moveInput = Vector2.zero;
+
+            rb.gravityScale = 1f;
+
+            //アタック１の変数の初期化
+            isAttack = false;
+
+            //アタック２の変数の初期化
+            canAttack2 = false;
+            attack2Timer = 0f;
+            hitNumber = 0;
+            chargingLevel2 = false;
+
+            //アタック３の変数の初期化
+            canAttack3 = false;
+            chargingForAttack3 = false;
+            charging3Timer = 0f;
+            chargingLevel3 = false;
         }
     }
 
@@ -758,6 +774,19 @@ public class PlayerController : MonoBehaviour, IDamageReceiver
         }
     }
 
+    private void StartAttack() //攻撃中の移動制限
+    {
+        if (CurrentActionState != ActionState.Attacking)
+        {
+            return;
+        }
+
+        rb.gravityScale = 0f;
+        rb.linearVelocity = new Vector2(0f, 0f); //慣性なし
+
+        moveInput = Vector2.zero;
+    }
+
     private void Attack1() //アタック１の判定を出す(アタック１のアニメーションの途中で呼び出される)
     {
         Debug.Log("アタック１");
@@ -778,7 +807,7 @@ public class PlayerController : MonoBehaviour, IDamageReceiver
 
     private void Attack2() //アタック２の判定を出す(アタック２のアニメーションの途中で呼び出される)
     {
-        if (!chargingLevel2)
+        if (!chargingLevel2 || CurrentActionState == ActionState.Hurt)
         {
             return;
         }
@@ -1020,7 +1049,7 @@ public class PlayerController : MonoBehaviour, IDamageReceiver
             isFastFalling = false; //急降下回復
             canWallKick = false;
         }
-        else
+        else if (CurrentActionState != ActionState.Attacking)
         {
             rb.gravityScale = 1f;
         }
