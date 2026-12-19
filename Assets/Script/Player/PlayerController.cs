@@ -997,6 +997,14 @@ public class PlayerController : MonoBehaviour, IDamageReceiver
                 {
                     if (hasUsedAirJump == false && !wallKickRange) //二回目のジャンプ
                     {
+                        if (isFastFalling) //空中ジャンプのとき、急降下中なら解除
+                        {
+                            rb.linearVelocity = new Vector2(rb.linearVelocity.x, rb.linearVelocity.y * slowDownFallMultiplier);
+
+                            isFastFalling = false;
+                            return;
+                        }
+
                         rb.linearVelocity = new Vector2(rb.linearVelocity.x, airJumpPower);
 
                         jumpHoldTimer = 0f;
@@ -1005,7 +1013,7 @@ public class PlayerController : MonoBehaviour, IDamageReceiver
                         hasUsedAirJumpAnimation = true;
                         canWallKick = false;
 
-                        ledgeJumpTimer = 0f; //
+                        ledgeJumpTimer = 0f;
                     }
                     else
                     {
@@ -1035,7 +1043,7 @@ public class PlayerController : MonoBehaviour, IDamageReceiver
         if (isFastFalling && CurrentLocomotionState == LocomotionState.Airborne) //急降下
         {
             rb.linearVelocity = new Vector2(rb.linearVelocity.x, Mathf.Min(rb.linearVelocity.y, -fastFallSpeed));
-            hasUsedAirJump = true;//急降下中のジャンプを無くす
+            //hasUsedAirJump = true;//急降下中のジャンプを無くす
 
             //Debug.Log(stopFastFalling);
 
