@@ -209,6 +209,7 @@ public class PlayerController : MonoBehaviour, IDamageReceiver
     private bool canGroundJump;
     private bool jumpHeld;
     private bool hasUsedAirJump;
+    private bool hasUsedAirJumpAnimation;
     private bool airJumpStateBeforeFastFalling;
     private bool isFastFalling;
     private bool stopFastFalling;
@@ -321,6 +322,8 @@ public class PlayerController : MonoBehaviour, IDamageReceiver
         HandleGroundedMovement();
         HandleAirMovement();
 
+        //Debug.Log(hasUsedAirJumpAnimation);
+
         UpdateAnimation();
 
         //Debug.Log($"isAttack: {isAttack}, ActionState: {CurrentActionState}");
@@ -411,7 +414,7 @@ public class PlayerController : MonoBehaviour, IDamageReceiver
             {
                 jumpPressed = true;
 
-                Debug.Log("ジャンプ入力");
+                //Debug.Log("ジャンプ入力");
             }
 
             jumpHeld = jump.IsPressed();
@@ -630,7 +633,19 @@ public class PlayerController : MonoBehaviour, IDamageReceiver
         else
         {
             anim.SetBool("Jump", false);
+            anim.SetBool("AirJump", false);
             anim.SetBool("Fall", false);
+        }
+
+        if (hasUsedAirJumpAnimation)
+        {
+            anim.SetBool("AirJump", true);
+
+            hasUsedAirJumpAnimation = false;
+        }
+        else
+        {
+            anim.SetBool("AirJump", false);
         }
 
         //急落下
@@ -987,6 +1002,7 @@ public class PlayerController : MonoBehaviour, IDamageReceiver
                         jumpHoldTimer = 0f;
                         jumpPressed = false;
                         hasUsedAirJump = true;
+                        hasUsedAirJumpAnimation = true;
                         canWallKick = false;
 
                         ledgeJumpTimer = 0f; //
