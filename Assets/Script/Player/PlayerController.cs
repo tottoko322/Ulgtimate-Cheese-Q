@@ -1,5 +1,4 @@
 using JetBrains.Annotations;
-//using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.Haptics;
@@ -95,7 +94,7 @@ public class PlayerController : MonoBehaviour, IDamageReceiver
     [Tooltip("壁から離れるときのプレイヤーのy方向の速度の落とし具合(0~1の値。1でそのままの速度)")]
     private float detachWallMultiplier;
 
-    [Header("Ledge Climb")] 
+    [Header("Ledge Climb")]
     [SerializeField]
     [Tooltip("崖のぼりの時に上向きに加える力の大きさ")]
     private float ledgeClimbUpSpeed;
@@ -107,11 +106,11 @@ public class PlayerController : MonoBehaviour, IDamageReceiver
     private float ledgeJumpUpTime;
     [SerializeField]
     [Tooltip("崖のぼりの時の横向きに移動する時間")]
-    private float ledgeJumpHorizontalTime; 
+    private float ledgeJumpHorizontalTime;
 
     private float ledgeClimbDuration;
 
-    [Header("Ledge Jump")] 
+    [Header("Ledge Jump")]
     [SerializeField]
     [Tooltip("崖のぼりキャンセル時に上向きに加える力の大きさ")]
     private float ledgeJumpPower;
@@ -120,7 +119,7 @@ public class PlayerController : MonoBehaviour, IDamageReceiver
     private float ledgeJumpHorizontalPower;
     [SerializeField]
     [Tooltip("ledgejumpの受け入れ時間")]
-    private float ledgeJumpInputWindow; 
+    private float ledgeJumpInputWindow;
 
     [Header("Attack1")]
     [SerializeField]
@@ -128,16 +127,16 @@ public class PlayerController : MonoBehaviour, IDamageReceiver
     private float playerAttack1Damage;
     [SerializeField]
     [Tooltip("1段目の攻撃でプレイヤーが与えるノックバックの大きさ")]
-    private Vector2 playerGiveKnockBack1; 
+    private Vector2 playerGiveKnockBack1;
     [SerializeField]
     [Tooltip("1段目の攻撃でプレイヤーが与える無敵時間")]
-    private float playerAttack1InvincibleTime; 
+    private float playerAttack1InvincibleTime;
     [SerializeField]
     [Tooltip("1段目の攻撃範囲(円)の半径の大きさ")]
     private float attack1Range;
     [SerializeField]
     [Tooltip("1段目の攻撃の範囲(円)の中心位置")]
-    private Vector2 attack1Position; 
+    private Vector2 attack1Position;
 
     [Header("Attack2")]
     [SerializeField]
@@ -146,7 +145,7 @@ public class PlayerController : MonoBehaviour, IDamageReceiver
     [SerializeField]
     [Tooltip("2段目の攻撃でプレイヤーが与えるノックバック")]
     private Vector2 playerGiveKnockBack2;
-    [SerializeField] 
+    [SerializeField]
     [Tooltip("2段目の攻撃でプレイヤーが与える無敵時間")]
     private float playerAttack2InvincibleTime;
     [SerializeField]
@@ -170,7 +169,7 @@ public class PlayerController : MonoBehaviour, IDamageReceiver
     [SerializeField]
     [Tooltip("3段目の攻撃でプレイヤーが与えるノックバック")]
     private Vector2 playerGiveKnockBack3;
-    [SerializeField] 
+    [SerializeField]
     [Tooltip("3段目の攻撃でプレイヤーが与える無敵時間")]
     private float playerAttack3InvincibleTime;
     [SerializeField]
@@ -184,7 +183,7 @@ public class PlayerController : MonoBehaviour, IDamageReceiver
     private float chargingTimeUntillAttack3;
 
     [Header("Hurt")]
-    [SerializeField] 
+    [SerializeField]
     [Tooltip("被弾の時間")]
     private float hurtTime;
     [SerializeField]
@@ -192,12 +191,18 @@ public class PlayerController : MonoBehaviour, IDamageReceiver
     private float playerHp; 
 
     [Header("Evasion")]
-    [SerializeField] 
+    [SerializeField]
     [Tooltip("回避の距離")]
     private float evasionDistance;
-    [SerializeField] 
-    [Tooltip("回避の速度の大きさ")]
-    private float evasionSpeed;
+    [SerializeField]
+    [Tooltip("回避の時間")]
+    private float evasionTime;
+    [SerializeField]
+    [Tooltip("回避の無敵時間(無敵の開始直後からの時間)")]
+    private float evasionInvicibleTime;
+    [SerializeField]
+    [Tooltip("壁にとても近い位置から壁に向かっての回避の際、少なくとも回避で進む距離(0.12より小さくしないように)")]
+    private float minimumEvasionDistance;
 
     private int wallDirection = 0;
 
@@ -242,6 +247,10 @@ public class PlayerController : MonoBehaviour, IDamageReceiver
     private bool canAttack3;
 
     private bool isEvasion;
+    private bool startEvasionInWalling;
+    private bool isEvasionInvicible;
+    private float evasionInvicibleTimer;
+    private bool finishEvasionInvicibleTime;
     private bool canEvasion = true;
     private bool reEvasion;
     private float evasionRemaining;
@@ -341,6 +350,7 @@ public class PlayerController : MonoBehaviour, IDamageReceiver
         //Debug.Log(hitNumber);
         //Debug.Log(isEvasion);
         //Debug.Log(charging3Timer);
+        //Debug.Log(isEvasionInvicible);
     }
 
     private void ReadInput() //入力取得
@@ -386,25 +396,23 @@ public class PlayerController : MonoBehaviour, IDamageReceiver
             charging3Timer = 0f;
         }
 
-        //左右移動、ジャンプ、壁離れの入力
-        moveInput = Vector2.zero;
-        if (moveRight.IsPressed())
+        //回避の入力
+        if (evasion.WasPressedThisFrame() && canEvasion)
         {
-            moveInput.x += 1;
-            moveInputX = 1;
+            Debug.Log("回避開始");
+            isEvasion = true;
+            beforeEvasionState = CurrentLocomotionState;
         }
-        if (moveLeft.IsPressed())
+
+        //壁キックの入力
+        if (wallKick.WasPressedThisFrame() && CurrentLocomotionState == LocomotionState.WallCling)
         {
-            moveInput.x -= 1;
-            moveInputX = -1;
+            isWallKick = true;
         }
-        if (wallUp.IsPressed())
+        if (wallKick.WasPressedThisFrame() && CurrentLocomotionState == LocomotionState.Airborne && wallKickRange)
         {
-            moveInput.y += 1;
-        }
-        if (wallDown.IsPressed())
-        {
-            moveInput.y -= 1;
+            Debug.Log("canWallKick");
+            canWallKick = true;
         }
 
         //ジャンプの入力
@@ -425,15 +433,25 @@ public class PlayerController : MonoBehaviour, IDamageReceiver
             }
         }
 
-        //壁キックの入力
-        if (wallKick.WasPressedThisFrame() && CurrentLocomotionState == LocomotionState.WallCling)
+        //左右移動、壁離れの入力
+        moveInput = Vector2.zero;
+        if (moveRight.IsPressed())
         {
-            isWallKick = true;
+            moveInput.x += 1;
+            moveInputX = 1;
         }
-        if (wallKick.WasPressedThisFrame() && CurrentLocomotionState == LocomotionState.Airborne && wallKickRange)
+        if (moveLeft.IsPressed())
         {
-            Debug.Log("canWallKick");
-            canWallKick = true;
+            moveInput.x -= 1;
+            moveInputX = -1;
+        }
+        if (wallUp.IsPressed())
+        {
+            moveInput.y += 1;
+        }
+        if (wallDown.IsPressed())
+        {
+            moveInput.y -= 1;
         }
 
         //急降下の入力
@@ -445,13 +463,6 @@ public class PlayerController : MonoBehaviour, IDamageReceiver
         if (stopFastFall.WasPressedThisFrame() && isFastFalling)
         {
             stopFastFalling = true;
-        }
-
-        //回避の入力
-        if (evasion.WasPressedThisFrame() && canEvasion)
-        {
-            isEvasion = true;
-            beforeEvasionState = CurrentLocomotionState;
         }
     }
 
@@ -503,13 +514,14 @@ public class PlayerController : MonoBehaviour, IDamageReceiver
             CurrentLocomotionState = LocomotionState.Grounded;
             hasUsedAirJump = false; //空中ジャンプの復活
             isFastFalling = false; //急降下の復活
-            wallDirection = 0;
+            //wallDirection = 0;
 
             canAttack = true;
         }
         else if (isRightTouchingWall || isLeftTouchingWall) //isTouchingWallがtrueならば足場状態WallClingへ
         {
             CurrentLocomotionState = LocomotionState.WallCling;
+            //Debug.Log("壁張り付き");
 
             canAttack = true;
         }
@@ -661,8 +673,15 @@ public class PlayerController : MonoBehaviour, IDamageReceiver
         //回避
         if (isEvasion && !chargingLevel2)
         {
-            Debug.Log("回避アニメーション開始");
-            transform.localScale = new Vector3(moveInputX, 1, 1);
+            //Debug.Log("回避アニメーション開始");
+            if (startEvasionInWalling)
+            {
+                transform.localScale = new Vector3(-wallDirection, 1, 1);
+            }
+            else
+            {
+                transform.localScale = new Vector3(moveInputX, 1, 1);
+            }
 
             //anim.SetBool("Attack1", false);
             anim.SetBool("Dash", true);
@@ -748,6 +767,15 @@ public class PlayerController : MonoBehaviour, IDamageReceiver
             chargingForAttack3 = false;
             charging3Timer = 0f;
             chargingLevel3 = false;
+
+            //回避の変数の初期化
+            isEvasion = false;
+            reEvasion = false;
+            startEvasionInWalling = false;
+            isEvasionInvicible = false;
+            finishEvasionInvicibleTime = false;
+            evasionInvicibleTimer = 0f;
+            evasionRemaining = evasionDistance;
         }
     }
 
@@ -901,6 +929,7 @@ public class PlayerController : MonoBehaviour, IDamageReceiver
         chargingLevel2 = false;
         canAttack2 = false;
         isAttack = false; //攻撃キーの連打でアタック１が出ないようにするため
+        isEvasion = false; //アタック２の回避ーを無効にする
     }
     private void afterAtack3()
     {
@@ -922,7 +951,7 @@ public class PlayerController : MonoBehaviour, IDamageReceiver
 
     private void HandleGroundedMovement() //地面での左右移動
     {
-        if (CurrentActionState == ActionState.Hurt)
+        if (CurrentActionState == ActionState.Hurt || isEvasion)
         {
             return;
         }
@@ -1186,8 +1215,9 @@ public class PlayerController : MonoBehaviour, IDamageReceiver
 
     public void OnDamaged(float damage, Vector2 knockBack) //被弾処理
     {
-        if (CurrentActionState == ActionState.Dead)
+        if (CurrentActionState == ActionState.Dead || isEvasionInvicible)
         {
+            Debug.Log("回避中で無敵");
             return;
         }
 
@@ -1210,20 +1240,51 @@ public class PlayerController : MonoBehaviour, IDamageReceiver
         //攻撃、被弾、死亡中、崖のぼり小ジャンプ中は使えない
         if (isEvasion && CurrentLocomotionState != LocomotionState.ClimbingLedge && CurrentActionState == ActionState.Nomal)
         {
-            Debug.Log("回避開始");
             canEvasion = false;
 
-            //回避の残りの距離
-            evasionRemaining -= evasionSpeed * Time.fixedDeltaTime;
+            evasionInvicibleTimer += Time.fixedDeltaTime;
 
-            rb.linearVelocity = new Vector2(moveInputX * evasionSpeed, 0f);
-
-            //指定のマス進むor壁に張り付きで回避終了
-            if (evasionRemaining <= 0f || CurrentLocomotionState == LocomotionState.WallCling)
+            if (evasionInvicibleTime - evasionInvicibleTimer >= 0f && !finishEvasionInvicibleTime)
             {
-                Debug.Log("stop");
+                isEvasionInvicible = true;
+                Debug.Log("無敵時間開始");
+            }
+            else if (evasionInvicibleTime - evasionInvicibleTimer <= 0f)
+            {
+                isEvasionInvicible = false;
+                finishEvasionInvicibleTime = true;
+                evasionInvicibleTimer = 0f;
+                Debug.Log("無敵時間終了");
+            }
+
+            //回避の残りの距離
+            evasionRemaining -= evasionDistance * Time.fixedDeltaTime / evasionTime;
+            //Debug.Log(evasionRemaining);
+
+            //回避の開始したとき、壁に張り付いている状態または(Airborneだけど)ピンの下半分のみが壁に引っ付いているとき
+            if (CurrentLocomotionState == LocomotionState.WallCling || isAtLeftLedge || isAtRightLedge || startEvasionInWalling)
+            {
+                rb.linearVelocity = new Vector2(-wallDirection * evasionDistance / evasionTime, 0f);
+
+                startEvasionInWalling = true;
+                //Debug.Log("回避（壁からスタート）");
+            }
+            else
+            {
+                rb.linearVelocity = new Vector2(moveInputX * evasionDistance / evasionTime, 0f);
+                //Debug.Log("回避（壁以外からスタート）");
+            }
+
+            //指定のマス進むor一定距離以上進み壁に張り付くと終了(一定以上進まないと、壁に張り付いた状態から回避すると、壁に張り付いたままになってしまう)
+            if (evasionRemaining <= 0f ||
+            (evasionDistance - evasionRemaining >= minimumEvasionDistance && (CurrentLocomotionState == LocomotionState.WallCling || isAtLeftLedge || isAtRightLedge)))
+            {
+                Debug.Log("回避終了");
 
                 isEvasion = false;
+                reEvasion = false;
+                startEvasionInWalling = false;
+                finishEvasionInvicibleTime = false;
 
                 evasionRemaining = evasionDistance;
 
@@ -1248,12 +1309,12 @@ public class PlayerController : MonoBehaviour, IDamageReceiver
         else if (beforeEvasionState == LocomotionState.Grounded && CurrentLocomotionState != LocomotionState.Grounded)
         {
             reEvasion = true;
-            Debug.Log("reEvasion");
+            //Debug.Log("reEvasion");
         }
         else if (reEvasion && CurrentLocomotionState == LocomotionState.Grounded)
         {
             canEvasion = true;
-            Debug.Log("evasion復活");
+            //Debug.Log("evasion復活");
         }
     }
 }
