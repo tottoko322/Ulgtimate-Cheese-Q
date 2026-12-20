@@ -1,12 +1,16 @@
 using UnityEngine;
 
-public class RockBox : MonoBehaviour
+public class RockBox : MonoBehaviour, IDamageReceiver
 {
+    [SerializeField] private float rockHP;
+    [SerializeField] private float currentHP;
     public bool isCreaking{get ; private set;}
     [SerializeField] private float popRockTiming;
     private float passTimeGenerated;
-    [SerializeField] private float groundMinOffset;
+    [SerializeField] private float centerTall;
     [SerializeField] private float groundMaxOffset;
+    private float groundDistance;
+    private Vector2 fixedPosition;
     [SerializeField] private Vector3 rayOffset;
     [SerializeField] private float rayLength;
     [SerializeField] private Vector2 boundForce;
@@ -17,10 +21,21 @@ public class RockBox : MonoBehaviour
 
     
 
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
         RaycastHit2D hit = Physics2D.Raycast(transform.position, Vector2.down, groundMaxOffset, groundlayer);
+        if(!hit)
+        {
+            Debug.Log("地面がないため生成を中止します");
+            Destroy(gameObject);
+        }
+        else
+        {
+            groundDistance = centerTall - hit.distance;
+            transform.position += new Vector3(0,groundDistance,0);
+            fixedPosition = transform.position;
+        }
+
         /*Collider2D hit = Physics2D.OverlapBox(transform.position,col.size,0f);
         if(hit != null)
         {
@@ -36,6 +51,7 @@ public class RockBox : MonoBehaviour
     {
         if(isCreaking)
         {
+            transform.position = fixedPosition;
             passTimeGenerated += Time.deltaTime;
             if(passTimeGenerated >= popRockTiming)
             {
@@ -45,6 +61,7 @@ public class RockBox : MonoBehaviour
         }
         else
         {
+            transform.position = fixedPosition;
             Rock();
         }
     }
@@ -60,5 +77,10 @@ public class RockBox : MonoBehaviour
         {
             hit = Physics2D.Raycast(transform.position + Vector3.Scale(rayOffset,new Vector3(-1,1,1)) , Vector2.up, rayLength, playerlayer);
         }
+    }
+
+    public void OnDamaged(float damage, Vector2 knockback)
+    {
+        currentHP -= damage;
     }
 }
