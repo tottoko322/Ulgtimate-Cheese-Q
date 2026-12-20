@@ -4,6 +4,7 @@ public class RockBox : MonoBehaviour, IDamageReceiver
 {
     [SerializeField] private float rockHP;
     [SerializeField] private float currentHP;
+    [SerializeField] private float disappearTiming;
     public bool isCreaking{get ; private set;}
     [SerializeField] private float popRockTiming;
     private float passTimeGenerated;
@@ -49,10 +50,10 @@ public class RockBox : MonoBehaviour, IDamageReceiver
     // Update is called once per frame
     void Update()
     {
+        passTimeGenerated += Time.deltaTime;
         if(isCreaking)
         {
             transform.position = fixedPosition;
-            passTimeGenerated += Time.deltaTime;
             if(passTimeGenerated >= popRockTiming)
             {
                 isCreaking = false;
@@ -63,6 +64,10 @@ public class RockBox : MonoBehaviour, IDamageReceiver
         {
             transform.position = fixedPosition;
             Rock();
+        }
+        if(passTimeGenerated >= disappearTiming)
+        {
+            Destroy(gameObject);
         }
     }
 
