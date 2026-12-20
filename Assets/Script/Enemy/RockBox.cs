@@ -1,32 +1,34 @@
-using System;
 using UnityEngine;
-using UnityEngine.UIElements;
 
 public class RockBox : MonoBehaviour
 {
     public bool isCreaking{get ; private set;}
     [SerializeField] private float popRockTiming;
     private float passTimeGenerated;
+    [SerializeField] private float groundMinOffset;
+    [SerializeField] private float groundMaxOffset;
     [SerializeField] private Vector3 rayOffset;
     [SerializeField] private float rayLength;
     [SerializeField] private Vector2 boundForce;
     [SerializeField] private BoxCollider2D col;
     [SerializeField] private SpriteRenderer sr;
     [SerializeField] private LayerMask playerlayer;
+    [SerializeField] private LayerMask groundlayer;
 
     
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
-        Collider2D hit = Physics2D.OverlapBox(transform.position,col.size,0f);
+        RaycastHit2D hit = Physics2D.Raycast(transform.position, Vector2.down, groundMaxOffset, groundlayer);
+        /*Collider2D hit = Physics2D.OverlapBox(transform.position,col.size,0f);
         if(hit != null)
         {
             Debug.Log("ひびの生成に失敗しました");
             Destroy(gameObject);
         }
         isCreaking = true;
-        Debug.Log("ひびの生成に成功しました");
+        Debug.Log("ひびの生成に成功しました");*/
     }
 
     // Update is called once per frame
