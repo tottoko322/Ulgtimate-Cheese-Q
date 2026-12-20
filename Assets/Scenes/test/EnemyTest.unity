@@ -225,7 +225,7 @@ GameObject:
   - component: {fileID: 1202132499}
   m_Layer: 7
   m_Name: Player_test
-  m_TagString: Untagged
+  m_TagString: Player
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -565,7 +565,7 @@ GameObject:
   - component: {fileID: 1655484380}
   - component: {fileID: 1655484379}
   - component: {fileID: 1655484381}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: Square
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -740,10 +740,14 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 838123304809606396, guid: ec85f110fd5305547b6be70f82f6cc40, type: 3}
+      propertyPath: m_Controller
+      value: 
+      objectReference: {fileID: 22100000, guid: d097878ca7fa0c445b0949efaf3e1745, type: 2}
     - target: {fileID: 4328151934448373354, guid: ec85f110fd5305547b6be70f82f6cc40, type: 3}
       propertyPath: playertransform
       value: 
-      objectReference: {fileID: 1202132498}
+      objectReference: {fileID: 0}
     - target: {fileID: 7882113563007020431, guid: ec85f110fd5305547b6be70f82f6cc40, type: 3}
       propertyPath: m_Name
       value: Enemy_blue

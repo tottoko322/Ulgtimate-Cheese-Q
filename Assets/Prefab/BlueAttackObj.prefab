@@ -87,9 +87,23 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c39a8e7f328c8f54fa663b52c513f8ba, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::RockBox
+  rockHP: 0
   popRockTiming: 0
-  col: {fileID: 0}
-  sr: {fileID: 0}
+  disappearTiming: 0
+  centerTall: 0
+  groundMaxOffset: 0
+  rayOffset: {x: 0, y: 0, z: 0}
+  rayLength: 0
+  boundForce: {x: 0, y: 0}
+  currentHP: 0
+  col: {fileID: 631577167737470470}
+  sr: {fileID: 8729764394951550939}
+  playerlayer:
+    serializedVersion: 2
+    m_Bits: 0
+  groundlayer:
+    serializedVersion: 2
+    m_Bits: 0
 --- !u!212 &8729764394951550939
 SpriteRenderer:
   serializedVersion: 2
