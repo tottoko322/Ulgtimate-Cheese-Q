@@ -2,19 +2,22 @@ using UnityEngine;
 
 public class RockBox : MonoBehaviour, IDamageReceiver
 {
+    [Header("岩の設定値")]
     [SerializeField] private float rockHP;
-    [SerializeField] private float currentHP;
-    [SerializeField] private float disappearTiming;
-    public bool isCreaking{get ; private set;}
     [SerializeField] private float popRockTiming;
-    private float passTimeGenerated;
+    [SerializeField] private float disappearTiming;
     [SerializeField] private float centerTall;
     [SerializeField] private float groundMaxOffset;
-    private float groundDistance;
-    private Vector2 fixedPosition;
     [SerializeField] private Vector3 rayOffset;
     [SerializeField] private float rayLength;
     [SerializeField] private Vector2 boundForce;
+    [Header("現在値の確認")]
+    [SerializeField] private float currentHP;
+    public bool isCreaking{get ; private set;}
+    private float passTimeGenerated;
+    private float groundDistance;
+    private Vector2 fixedPosition;
+    [Header("Component等取得")]
     [SerializeField] private BoxCollider2D col;
     [SerializeField] private SpriteRenderer sr;
     [SerializeField] private LayerMask playerlayer;
