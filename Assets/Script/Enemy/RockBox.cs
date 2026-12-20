@@ -84,6 +84,10 @@ public class RockBox : MonoBehaviour, IDamageReceiver
         else
         {
             hit = Physics2D.Raycast(transform.position + Vector3.Scale(rayOffset,new Vector3(-1,1,1)) , Vector2.up, rayLength, playerlayer);
+            if(hit)
+            {
+                hit.rigidbody.AddForce(boundForce*new Vector2(-1,0),ForceMode2D.Impulse);
+            }
         }
     }
 
