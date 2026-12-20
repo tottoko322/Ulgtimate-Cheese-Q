@@ -114,12 +114,9 @@ public class PlayerController : MonoBehaviour, IDamageReceiver
     [SerializeField]
     [Tooltip("崖のぼりキャンセル時に上向きに加える力の大きさ")]
     private float ledgeJumpPower;
-    [SerializeField]
-    [Tooltip("崖のぼりキャンセル時に横向きに加える力の大きさ")]
-    private float ledgeJumpHorizontalPower;
-    [SerializeField]
-    [Tooltip("ledgejumpの受け入れ時間")]
-    private float ledgeJumpInputWindow;
+    //[SerializeField]
+    //[Tooltip("ledgejumpの受け入れ時間")]
+    //private float ledgeJumpInputWindow;
 
     [Header("Attack1")]
     [SerializeField]
@@ -160,7 +157,6 @@ public class PlayerController : MonoBehaviour, IDamageReceiver
     [SerializeField]
     [Tooltip("2段目の攻撃が出るまでの連打の回数")]
     private int hitNumberUntllAttack2;
-
 
     [Header("Attack3")]
     [SerializeField]
@@ -224,8 +220,10 @@ public class PlayerController : MonoBehaviour, IDamageReceiver
     private bool isGrounded;
     private bool isRightTouchingWall;
     private bool isLeftTouchingWall;
+
     private bool canLedgeClimb;
     private bool hasLedgeJumped;
+    private bool canLedgeJump;
 
     private bool isWallKick;
     private bool canWallKick;
@@ -336,7 +334,7 @@ public class PlayerController : MonoBehaviour, IDamageReceiver
         UpdateAnimation();
 
         //Debug.Log($"isAttack: {isAttack}, ActionState: {CurrentActionState}");
-        //Debug.Log(CurrentLocomotionState);
+        Debug.Log(CurrentLocomotionState);
         //Debug.Log(CurrentActionState);
         //Debug.Log(previousState);
         //Debug.Log(wallDirection);
@@ -422,7 +420,7 @@ public class PlayerController : MonoBehaviour, IDamageReceiver
             {
                 jumpPressed = true;
 
-                //Debug.Log("ジャンプ入力");
+                Debug.Log("ジャンプ入力");
             }
 
             jumpHeld = jump.IsPressed();
@@ -590,7 +588,7 @@ public class PlayerController : MonoBehaviour, IDamageReceiver
             anim.SetBool("Run", false);
             anim.SetBool("WallSlide", false);
         }
-
+        
         //壁ずり、壁待機、上下移動
         if (isAtLeftLedge || isAtRightLedge)
         {
@@ -1004,7 +1002,7 @@ public class PlayerController : MonoBehaviour, IDamageReceiver
 
     private void Jump() //ジャンプ
     {
-        if (CurrentActionState == ActionState.Hurt)
+        if (CurrentActionState == ActionState.Hurt || CurrentLocomotionState == LocomotionState.ClimbingLedge)
         {
             return;
         }
@@ -1052,9 +1050,9 @@ public class PlayerController : MonoBehaviour, IDamageReceiver
                 }
             }
 
-            if (jumpHeld && jumpHoldTimer < maxJumpHoldTime && rb.linearVelocity.y > 0) //高さ調節
+            if (jumpHeld && jumpHoldTimer < maxJumpHoldTime && rb.linearVelocity.y > 0 && CurrentLocomotionState != LocomotionState.ClimbingLedge) //高さ調節
             {
-                //Debug.Log("高さ調節");
+                Debug.Log("高さ調節");
                 rb.AddForce(Vector2.up * jumpHoldForce, ForceMode2D.Force);
                 jumpHoldTimer += Time.fixedDeltaTime;
             }
@@ -1170,13 +1168,13 @@ public class PlayerController : MonoBehaviour, IDamageReceiver
         if (ledgeClimbDuration < ledgeJumpUpTime) //ある一定時間まで上方向に上昇
         {
             rb.linearVelocity = new Vector2(0f, ledgeClimbUpSpeed);
-            Debug.Log("縦");
+            //Debug.Log("縦");
         }
         else if (ledgeJumpUpTime <= ledgeClimbDuration && ledgeClimbDuration < ledgeJumpHorizontalTime)
         {
             rb.linearVelocity = new Vector2(wallDirection * ledgeClimbForwardSpeed, 0f);
             //hasLedgeJumped = true;
-            Debug.Log("横方向");
+            //Debug.Log("横方向");
         }
     }
 
@@ -1195,22 +1193,32 @@ public class PlayerController : MonoBehaviour, IDamageReceiver
     {
         if (CurrentLocomotionState == LocomotionState.ClimbingLedge)
         {
-            ledgeJumpTimer += Time.fixedDeltaTime;
+            if (jumpPressed)
+            {
+                canLedgeJump = true;
+            }
+            //ledgeJumpTimer += Time.fixedDeltaTime;
         }
-
-        if (0.3f < ledgeJumpTimer && ledgeJumpTimer < ledgeJumpInputWindow && jumpPressed)
+        else if (CurrentLocomotionState == LocomotionState.Grounded && canLedgeJump)
         {
-            rb.linearVelocity = new Vector2(rb.linearVelocityX, ledgeJumpPower);
+            rb.linearVelocityY = ledgeJumpPower;
+            Debug.Log("崖上がりジャンプ");
 
-            canLedgeClimb = false;
-
-            ledgeClimbDuration = 0f;
-            ledgeJumpTimer = 0f;
-
-            //通常ジャンプをした後と同じ状況にする
             jumpPressed = false;
             jumpHeld = false;
+            canLedgeJump = false;
         }
+
+        //if (ledgeJumpTimer < ledgeJumpInputWindow && jumpPressed)
+        //{
+        //    Debug.Log("崖上がりジャンプキー");
+
+
+        //    rb.linearVelocity = new Vector2(rb.linearVelocityX, ledgeJumpPower);
+
+        //    ledgeClimbDuration = 0f;
+        //    ledgeJumpTimer = 0f;
+        //}
     }
 
     public void OnDamaged(float damage, Vector2 knockBack) //被弾処理
