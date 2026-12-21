@@ -700,38 +700,6 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
-    - target: {fileID: -2952670652474143236, guid: ec85f110fd5305547b6be70f82f6cc40, type: 3}
-      propertyPath: m_Size.x
-      value: 11.646658
-      objectReference: {fileID: 0}
-    - target: {fileID: -2952670652474143236, guid: ec85f110fd5305547b6be70f82f6cc40, type: 3}
-      propertyPath: m_Size.y
-      value: 15.936672
-      objectReference: {fileID: 0}
-    - target: {fileID: -2952670652474143236, guid: ec85f110fd5305547b6be70f82f6cc40, type: 3}
-      propertyPath: m_Offset.x
-      value: 2.325018
-      objectReference: {fileID: 0}
-    - target: {fileID: -2952670652474143236, guid: ec85f110fd5305547b6be70f82f6cc40, type: 3}
-      propertyPath: m_Offset.y
-      value: -4.908373
-      objectReference: {fileID: 0}
-    - target: {fileID: -2952670652474143236, guid: ec85f110fd5305547b6be70f82f6cc40, type: 3}
-      propertyPath: m_SpriteTilingProperty.newSize.x
-      value: 61.439995
-      objectReference: {fileID: 0}
-    - target: {fileID: -2952670652474143236, guid: ec85f110fd5305547b6be70f82f6cc40, type: 3}
-      propertyPath: m_SpriteTilingProperty.newSize.y
-      value: 30.719997
-      objectReference: {fileID: 0}
-    - target: {fileID: -2952670652474143236, guid: ec85f110fd5305547b6be70f82f6cc40, type: 3}
-      propertyPath: m_SpriteTilingProperty.oldSize.x
-      value: 61.439995
-      objectReference: {fileID: 0}
-    - target: {fileID: -2952670652474143236, guid: ec85f110fd5305547b6be70f82f6cc40, type: 3}
-      propertyPath: m_SpriteTilingProperty.oldSize.y
-      value: 30.719997
-      objectReference: {fileID: 0}
     - target: {fileID: 534974744386296240, guid: ec85f110fd5305547b6be70f82f6cc40, type: 3}
       propertyPath: m_LocalPosition.x
       value: 1.32
@@ -772,29 +740,9 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: 838123304809606396, guid: ec85f110fd5305547b6be70f82f6cc40, type: 3}
-      propertyPath: m_Controller
-      value: 
-      objectReference: {fileID: 22100000, guid: d097878ca7fa0c445b0949efaf3e1745, type: 2}
-    - target: {fileID: 4328151934448373354, guid: ec85f110fd5305547b6be70f82f6cc40, type: 3}
-      propertyPath: playertransform
-      value: 
-      objectReference: {fileID: 0}
-    - target: {fileID: 7516448113500421935, guid: ec85f110fd5305547b6be70f82f6cc40, type: 3}
-      propertyPath: m_Size.x
-      value: 61.439995
-      objectReference: {fileID: 0}
-    - target: {fileID: 7516448113500421935, guid: ec85f110fd5305547b6be70f82f6cc40, type: 3}
-      propertyPath: m_Size.y
-      value: 30.719997
-      objectReference: {fileID: 0}
-    - target: {fileID: 7516448113500421935, guid: ec85f110fd5305547b6be70f82f6cc40, type: 3}
-      propertyPath: m_Sprite
-      value: 
-      objectReference: {fileID: 21300000, guid: 1e0a3f9c47fe4eb44997cdb0ed05afe5, type: 3}
-    - target: {fileID: 7516448113500421935, guid: ec85f110fd5305547b6be70f82f6cc40, type: 3}
-      propertyPath: m_WasSpriteAssigned
-      value: 1
+    - target: {fileID: 2464158023455904133, guid: ec85f110fd5305547b6be70f82f6cc40, type: 3}
+      propertyPath: enemyCooltime
+      value: 5
       objectReference: {fileID: 0}
     - target: {fileID: 7882113563007020431, guid: ec85f110fd5305547b6be70f82f6cc40, type: 3}
       propertyPath: m_Name

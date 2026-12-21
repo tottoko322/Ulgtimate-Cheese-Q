@@ -456,6 +456,7 @@ public class EnemyController : MonoBehaviour, IDamageReceiver
             {
                 GameObject obj = Instantiate(dataofenemy.enemyAttackObj[i],playertransform.position + dataofenemy.enemyObjPopOffsetFromPlayer[i],Quaternion.identity);
                 followerObjects.Add(obj);
+                Debug.Log("オブジェクトの生成を開始します");
             }
             hadGenerate = true;
             passTimeAfterAttackGenarate = 0f;

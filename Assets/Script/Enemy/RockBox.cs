@@ -94,5 +94,9 @@ public class RockBox : MonoBehaviour, IDamageReceiver
     public void OnDamaged(float damage, Vector2 knockback)
     {
         currentHP -= damage;
+        if(currentHP <= 0)
+        {
+            Destroy(gameObject);
+        }
     }
 }
