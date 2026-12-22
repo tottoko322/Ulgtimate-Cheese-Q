@@ -474,6 +474,7 @@ MonoBehaviour:
   enemyObjPopOffsetFromPlayer: []
   enemyObjPopOffsetFromEnemy: []
   enemyObjPopTiming: 0
+  blueRockcs: []
   enemyDetectAnimationTime: 0
   enemyAttackAnimationTime: 1.5
   enemyHurtAnimationTime: 0.5
@@ -739,10 +740,6 @@ PrefabInstance:
     - target: {fileID: 534974744386296240, guid: ec85f110fd5305547b6be70f82f6cc40, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 2464158023455904133, guid: ec85f110fd5305547b6be70f82f6cc40, type: 3}
-      propertyPath: enemyCooltime
-      value: 5
       objectReference: {fileID: 0}
     - target: {fileID: 7882113563007020431, guid: ec85f110fd5305547b6be70f82f6cc40, type: 3}
       propertyPath: m_Name
