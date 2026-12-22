@@ -34,6 +34,8 @@ public class EnemyData : MonoBehaviour
     public Vector3[] enemyObjPopOffsetFromPlayer;
     public Vector3[] enemyObjPopOffsetFromEnemy;
     public float enemyObjPopTiming;
+    [Header("青敵専用")]
+    public RockBox[] blueRockcs;
 
     //アニメーション設定。
     [Header("アニメーション時間をそのまま入れる")]

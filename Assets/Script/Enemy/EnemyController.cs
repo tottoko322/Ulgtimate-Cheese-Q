@@ -47,7 +47,6 @@ public class EnemyController : MonoBehaviour, IDamageReceiver
     //BlueAttack(),YellowAttack().
     private float passTimeAfterAttackGenarate;
     private bool hadGenerate = false;
-    private List<GameObject> followerObjects = new List<GameObject>();
 
     //被弾死亡制御。
     private float passTimeAfterHurtFixed;
@@ -166,6 +165,7 @@ public class EnemyController : MonoBehaviour, IDamageReceiver
                     enemyrb.linearVelocityX = 0f;
                     EnemyCurrentStatus = EnemyStatusBox.Attack;
                     InitializeAttack();
+                    ResetAttackObj();
                     /*viewAttackSpriteNumber = 0;
                     viewTimeAttackSprite = 0f;
                     attackActionPhase = -1;//初回のアクションを起こすため
@@ -310,6 +310,7 @@ public class EnemyController : MonoBehaviour, IDamageReceiver
         if(currentHP <= 0)
         {
             EnemyCurrentStatus = EnemyStatusBox.Dead;
+            ResetAttackObj();
         }
         if(EnemyCurrentStatus == EnemyStatusBox.Dead)
         {
@@ -324,18 +325,6 @@ public class EnemyController : MonoBehaviour, IDamageReceiver
     {
         Debug.Log("enemyDie");
 
-        int debugwhile = 0;
-        while(followerObjects.Count > 0)
-        {
-            Destroy(followerObjects[0]);
-            followerObjects.RemoveAt(0);
-            debugwhile++;
-            if(debugwhile >= 100)
-            {
-                Debug.LogWarning("while文が想定以上の回数繰り返されています");
-                Destroy(gameObject);
-            }
-        }
         gameObject.SetActive(false);//Destroy()の方がいい説.
     }
     public void OnDamaged(float dama, Vector2 knock)
@@ -355,44 +344,27 @@ public class EnemyController : MonoBehaviour, IDamageReceiver
             canChangeStatus = false;
 
             //オブジェクト生成の中断.
-            if(followerObjects.Count > 0)
+            switch (dataofenemy.EnemyCurrentColor)
             {
-                List<int> removeindex = new List<int>();
-
-                switch(dataofenemy.EnemyCurrentColor)
-                {
-                    case EnemyData.EnemyColor.Red:
-                        Debug.LogWarning("存在しないオブジェクトが生成されています");
-                        return;
-                    case EnemyData.EnemyColor.Blue:
-                        for(int i = 0; i < followerObjects.Count; i++)
+                case EnemyData.EnemyColor.Red:
+                    Debug.LogWarning("まだ作ってない挙動だよ");
+                    break;
+                case EnemyData.EnemyColor.Blue:
+                    for(int i = 0; i < dataofenemy.enemyAttackObj.Length; i++)
+                    {
+                        if(dataofenemy.blueRockcs[i].isCreaking)
                         {
-                            RockBox rockBox = followerObjects[i].GetComponent<RockBox>();
-                            if (rockBox.isCreaking)
-                            {
-                                Destroy(followerObjects[i]);
-                                removeindex.Add(i);//iを引けばいらない可能性。Countが変化するかと変化したときの影響を正確に判断できないため保留.
-                            }
+                            dataofenemy.blueRockcs[i].InitializeRock();
+                            dataofenemy.enemyAttackObj[i].SetActive(false);
                         }
-                        int debugwhile = 0;
-                        while(removeindex.Count > 0)
-                        {
-                            followerObjects.RemoveAt(removeindex[0]);
-                            removeindex.RemoveAt(0);
-                            debugwhile++;
-                            if(debugwhile >= 100)
-                            {
-                                Debug.LogWarning("while文が想定以上の回数繰り返されています");
-                                Destroy(gameObject);
-                            }
-                        }
-                        return;
-                    case EnemyData.EnemyColor.Yellow:
-                        return;
-                    default:
-                        Debug.LogWarning("存在しないオブジェクトが生成されています");
-                        return;
-                }
+                    }
+                    break;
+                case EnemyData.EnemyColor.Yellow:
+                    Debug.LogWarning("まだ作ってない挙動だよ");
+                    break;
+                default:
+                    Debug.LogWarning("まだ作ってない挙動だよ");
+                    break;
             }
         }
     }
@@ -410,18 +382,27 @@ public class EnemyController : MonoBehaviour, IDamageReceiver
         passTimeAfterAttackHit = 0f;
         passTimeAfterAttackGenarate = 0f;
         hadGenerate = false;
-        
-        int debugwhile = 0;
-        while(followerObjects.Count > 0)//Listの各要素がnullのとき反応しないかが不安.
+    }
+    void ResetAttackObj()
+    {
+        switch (dataofenemy.EnemyCurrentColor)
         {
-            Destroy(followerObjects[0]);
-            followerObjects.RemoveAt(0);
-            debugwhile++;
-            if(debugwhile >= 100)
-            {
-                Debug.LogWarning("while文が想定以上の回数繰り返されています");
-                Destroy(gameObject);
-            }
+            case EnemyData.EnemyColor.Red:
+                Debug.LogWarning("まだ作ってない挙動だよ");
+                break;
+            case EnemyData.EnemyColor.Blue:
+                for(int i = 0; i < dataofenemy.enemyAttackObj.Length; i++)
+                {
+                    dataofenemy.blueRockcs[i].InitializeRock();
+                    dataofenemy.blueRockcs[i].canBroken = true;
+                }
+                break;
+            case EnemyData.EnemyColor.Yellow:
+                Debug.LogWarning("まだ作ってない挙動だよ");
+                break;
+            default:
+                Debug.LogWarning("まだ作ってない挙動だよ");
+                break;
         }
     }
     void RedAttack()
@@ -431,7 +412,7 @@ public class EnemyController : MonoBehaviour, IDamageReceiver
     }
     void BlueAttack()
     {
-        if(dataofenemy.enemyAttackObj == null || dataofenemy.enemyObjPopOffsetFromPlayer == null)
+        if(dataofenemy.enemyAttackObj.Length == 0 || dataofenemy.enemyObjPopOffsetFromPlayer.Length == 0)//!=2とかにして固定化しても？マジックナンバーがすぎる？.
         {
             Debug.LogWarning("EnemyAttackの出現オブジェクト設定を見直して下さい");
             return;
@@ -454,9 +435,9 @@ public class EnemyController : MonoBehaviour, IDamageReceiver
         {
             for(int i = 0; i < dataofenemy.enemyAttackObj.Length; i++)
             {
-                GameObject obj = Instantiate(dataofenemy.enemyAttackObj[i],playertransform.position + dataofenemy.enemyObjPopOffsetFromPlayer[i],Quaternion.identity);
-                followerObjects.Add(obj);
+                dataofenemy.enemyAttackObj[i].SetActive(true);
                 Debug.Log("オブジェクトの生成を開始します");
+                dataofenemy.blueRockcs[i].CheckCanGenerate();
             }
             hadGenerate = true;
             passTimeAfterAttackGenarate = 0f;
