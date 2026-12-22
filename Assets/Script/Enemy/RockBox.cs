@@ -93,6 +93,13 @@ public class RockBox : MonoBehaviour, IDamageReceiver
             fixedPosition = transform.position;
         }
         RaycastHit2D hit2 = Physics2D.Raycast(transform.position, Vector2.right, wideHalf, groundlayer);
+        if(hit2)
+        {
+            Debug.Log("壁があるから生成失敗");
+            InitializeRock();
+            gameObject.SetActive(false);
+            return;
+        }
         hit2 = Physics2D.Raycast(transform.position, Vector2.left, wideHalf, groundlayer);
         if(hit2)
         {
@@ -105,9 +112,10 @@ public class RockBox : MonoBehaviour, IDamageReceiver
         isCreaking = true;
         Debug.Log("ひびの生成に成功しました");
     }
-    public void InitializeRock()
+    public void InitializeRock()//壊す前の挙動.
     {
         canCheck = true;
+        canBroken = false;
         isCreaking = false;//いらないと思うけど一応.
         anim.SetBool("canPopRock",false);
         anim.SetBool("canReStart",true);
@@ -119,6 +127,8 @@ public class RockBox : MonoBehaviour, IDamageReceiver
     public void BreakRock()
     {
         if(!canBroken)return;
+        canBroken = false;
+        Debug.Log("壊すね");
         gameObject.SetActive(false);
     }
 
@@ -128,6 +138,7 @@ public class RockBox : MonoBehaviour, IDamageReceiver
         if(currentHP <= 0)
         {
             InitializeRock();
+            Debug.Log("壊す許しを出そう");
             canBroken = true;
         }
     }

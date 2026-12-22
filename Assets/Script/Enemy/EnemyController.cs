@@ -394,6 +394,7 @@ public class EnemyController : MonoBehaviour, IDamageReceiver
                 for(int i = 0; i < dataofenemy.enemyAttackObj.Length; i++)
                 {
                     dataofenemy.blueRockcs[i].InitializeRock();
+                    Debug.Log("壊す許しを出そう");
                     dataofenemy.blueRockcs[i].canBroken = true;
                 }
                 break;
@@ -436,6 +437,7 @@ public class EnemyController : MonoBehaviour, IDamageReceiver
             for(int i = 0; i < dataofenemy.enemyAttackObj.Length; i++)
             {
                 Debug.Log("オブジェクトの生成を開始します");
+                dataofenemy.blueRockcs[i].canBroken = false;
                 dataofenemy.enemyAttackObj[i].SetActive(true);
                 dataofenemy.enemyAttackObj[i].transform.position = playertransform.position + dataofenemy.enemyObjPopOffsetFromPlayer[i];
                 dataofenemy.blueRockcs[i].CheckCanGenerate();
@@ -477,7 +479,6 @@ public class EnemyController : MonoBehaviour, IDamageReceiver
     }
     void DebugAttack()
     {
-        Debug.Log("DebugAttack()が呼び出されました");
         if(passTimeAfterAttackHit < dataofenemy.enemyHitTime)
         {
                 passTimeAfterAttackHit += Time.deltaTime;
