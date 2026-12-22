@@ -353,6 +353,7 @@ public class EnemyController : MonoBehaviour, IDamageReceiver
                     {
                         if(dataofenemy.blueRockcs[i].isCreaking)
                         {
+                            Debug.Log("岩の生成を中断します");
                             dataofenemy.blueRockcs[i].InitializeRock();
                             dataofenemy.enemyAttackObj[i].SetActive(false);
                         }

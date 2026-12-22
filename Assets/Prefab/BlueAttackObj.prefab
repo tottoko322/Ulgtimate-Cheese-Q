@@ -32,7 +32,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: -0.17671, y: -1.1925, z: 0}
-  m_LocalScale: {x: 0.125, y: 0.125, z: 1}
+  m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 0}
@@ -89,16 +89,19 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::RockBox
   rockHP: 10
-  popRockTiming: 3
+  popRockTiming: 0
   disappearTiming: 5
   centerTall: 2
+  wideHalf: 0.75
   groundMaxOffset: 5
   rayOffset: {x: 2, y: 0, z: 0}
   rayLength: 3
   boundForce: {x: 5, y: 1}
   currentHP: 0
+  canBroken: 0
   col: {fileID: 631577167737470470}
   sr: {fileID: 8729764394951550939}
+  anim: {fileID: 784460691521718336}
   playerlayer:
     serializedVersion: 2
     m_Bits: 128
@@ -154,7 +157,7 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 0
   m_MaskInteraction: 0
-  m_Sprite: {fileID: 21300000, guid: 4cbd677674626c949bb834140570291e, type: 3}
+  m_Sprite: {fileID: 21300000, guid: 5c3f4a98548080d45aeb4a4e47593525, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
@@ -198,7 +201,7 @@ BoxCollider2D:
   m_UsedByEffector: 0
   m_CompositeOperation: 0
   m_CompositeOrder: 0
-  m_Offset: {x: 0, y: 0}
+  m_Offset: {x: -11.3991165, y: -5.061551}
   m_SpriteTilingProperty:
     border: {x: 0, y: 0, z: 0, w: 0}
     pivot: {x: 0.5, y: 0.5}
@@ -208,7 +211,7 @@ BoxCollider2D:
     drawMode: 0
     adaptiveTiling: 0
   m_AutoTiling: 0
-  m_Size: {x: 61.439995, y: 30.719997}
+  m_Size: {x: 9.378357, y: 14.982416}
   m_EdgeRadius: 0
 --- !u!50 &2621307393208671590
 Rigidbody2D:

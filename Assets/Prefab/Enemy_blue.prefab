@@ -34,7 +34,9 @@ Transform:
   m_LocalPosition: {x: 0.02, y: -3.24, z: 0}
   m_LocalScale: {x: 0.125, y: 0.125, z: 1}
   m_ConstrainProportionsScale: 0
-  m_Children: []
+  m_Children:
+  - {fileID: 2419980501323614380}
+  - {fileID: 1351804624489066852}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!212 &7516448113500421935
@@ -120,17 +122,20 @@ MonoBehaviour:
   enemyHitRange: 2
   enemyHitAngle: 180
   enemyHitTime: 0.8333333
-  enemyCooltime: 2
+  enemyCooltime: 10
   enemyAttackObj:
-  - {fileID: 4139119578067079245, guid: ea9d42ed092634e4d91915147a325a07, type: 3}
-  - {fileID: 4139119578067079245, guid: ea9d42ed092634e4d91915147a325a07, type: 3}
+  - {fileID: 489656684253937087}
+  - {fileID: 3863086266417103991}
   enemyObjPopOffsetFromPlayer:
   - {x: 1, y: 0, z: 0}
   - {x: -1, y: 0, z: 0}
   enemyObjPopOffsetFromEnemy: []
   enemyObjPopTiming: 2.5
+  blueRockcs:
+  - {fileID: 6185612935184458113}
+  - {fileID: 7386002774549960777}
   enemyDetectAnimationTime: 0
-  enemyAttackAnimationTime: 4
+  enemyAttackAnimationTime: 3.75
   enemyHurtAnimationTime: 0.5
   enemyDeadAnimationTime: 0
   enemyAttackActionForce: []
@@ -256,3 +261,167 @@ Rigidbody2D:
   m_SleepingMode: 1
   m_CollisionDetection: 0
   m_Constraints: 4
+--- !u!1001 &931518544925348922
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 534974744386296240}
+    m_Modifications:
+    - target: {fileID: 2175229869889185118, guid: ea9d42ed092634e4d91915147a325a07, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 7.91376
+      objectReference: {fileID: 0}
+    - target: {fileID: 2175229869889185118, guid: ea9d42ed092634e4d91915147a325a07, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 20.30488
+      objectReference: {fileID: 0}
+    - target: {fileID: 2175229869889185118, guid: ea9d42ed092634e4d91915147a325a07, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2175229869889185118, guid: ea9d42ed092634e4d91915147a325a07, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 2175229869889185118, guid: ea9d42ed092634e4d91915147a325a07, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2175229869889185118, guid: ea9d42ed092634e4d91915147a325a07, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2175229869889185118, guid: ea9d42ed092634e4d91915147a325a07, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2175229869889185118, guid: ea9d42ed092634e4d91915147a325a07, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2175229869889185118, guid: ea9d42ed092634e4d91915147a325a07, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2175229869889185118, guid: ea9d42ed092634e4d91915147a325a07, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4139119578067079245, guid: ea9d42ed092634e4d91915147a325a07, type: 3}
+      propertyPath: m_Name
+      value: BlueAttackObj (1)
+      objectReference: {fileID: 0}
+    - target: {fileID: 4139119578067079245, guid: ea9d42ed092634e4d91915147a325a07, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: ea9d42ed092634e4d91915147a325a07, type: 3}
+--- !u!4 &1351804624489066852 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 2175229869889185118, guid: ea9d42ed092634e4d91915147a325a07, type: 3}
+  m_PrefabInstance: {fileID: 931518544925348922}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &3863086266417103991 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 4139119578067079245, guid: ea9d42ed092634e4d91915147a325a07, type: 3}
+  m_PrefabInstance: {fileID: 931518544925348922}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &7386002774549960777 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 7668839936072567923, guid: ea9d42ed092634e4d91915147a325a07, type: 3}
+  m_PrefabInstance: {fileID: 931518544925348922}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3863086266417103991}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c39a8e7f328c8f54fa663b52c513f8ba, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::RockBox
+--- !u!1001 &4592131734343282162
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 534974744386296240}
+    m_Modifications:
+    - target: {fileID: 2175229869889185118, guid: ea9d42ed092634e4d91915147a325a07, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 7.91376
+      objectReference: {fileID: 0}
+    - target: {fileID: 2175229869889185118, guid: ea9d42ed092634e4d91915147a325a07, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 20.30488
+      objectReference: {fileID: 0}
+    - target: {fileID: 2175229869889185118, guid: ea9d42ed092634e4d91915147a325a07, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2175229869889185118, guid: ea9d42ed092634e4d91915147a325a07, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 2175229869889185118, guid: ea9d42ed092634e4d91915147a325a07, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2175229869889185118, guid: ea9d42ed092634e4d91915147a325a07, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2175229869889185118, guid: ea9d42ed092634e4d91915147a325a07, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2175229869889185118, guid: ea9d42ed092634e4d91915147a325a07, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2175229869889185118, guid: ea9d42ed092634e4d91915147a325a07, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2175229869889185118, guid: ea9d42ed092634e4d91915147a325a07, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4139119578067079245, guid: ea9d42ed092634e4d91915147a325a07, type: 3}
+      propertyPath: m_Name
+      value: BlueAttackObj
+      objectReference: {fileID: 0}
+    - target: {fileID: 4139119578067079245, guid: ea9d42ed092634e4d91915147a325a07, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: ea9d42ed092634e4d91915147a325a07, type: 3}
+--- !u!1 &489656684253937087 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 4139119578067079245, guid: ea9d42ed092634e4d91915147a325a07, type: 3}
+  m_PrefabInstance: {fileID: 4592131734343282162}
+  m_PrefabAsset: {fileID: 0}
+--- !u!4 &2419980501323614380 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 2175229869889185118, guid: ea9d42ed092634e4d91915147a325a07, type: 3}
+  m_PrefabInstance: {fileID: 4592131734343282162}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &6185612935184458113 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 7668839936072567923, guid: ea9d42ed092634e4d91915147a325a07, type: 3}
+  m_PrefabInstance: {fileID: 4592131734343282162}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 489656684253937087}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c39a8e7f328c8f54fa663b52c513f8ba, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::RockBox

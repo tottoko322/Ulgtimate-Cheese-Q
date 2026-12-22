@@ -7,6 +7,7 @@ public class RockBox : MonoBehaviour, IDamageReceiver
     [SerializeField] private float popRockTiming;
     [SerializeField] private float disappearTiming;
     [SerializeField] private float centerTall;
+    [SerializeField] private float wideHalf;
     [SerializeField] private float groundMaxOffset;
     [SerializeField] private Vector3 rayOffset;
     [SerializeField] private float rayLength;
@@ -14,14 +15,15 @@ public class RockBox : MonoBehaviour, IDamageReceiver
     [Header("現在値の確認")]
     [SerializeField] private float currentHP;
     public bool isCreaking{get ; private set;}
-    private bool canCheck;
-    public bool canBroken;
+    private bool canCheck = true;
+    public bool canBroken = false;
     private float passTimeGenerated;
     private float groundDistance;
     private Vector2 fixedPosition;
     [Header("Component等取得")]
     [SerializeField] private BoxCollider2D col;
     [SerializeField] private SpriteRenderer sr;
+    [SerializeField] private Animator anim;
     [SerializeField] private LayerMask playerlayer;
     [SerializeField] private LayerMask groundlayer;
 
@@ -40,6 +42,8 @@ public class RockBox : MonoBehaviour, IDamageReceiver
             {
                 isCreaking = false;
                 Debug.Log("岩が出現します");
+                anim.SetBool("canPopRock",true);
+                anim.SetBool("canReStart",false);
             }
         }
         else
@@ -49,7 +53,7 @@ public class RockBox : MonoBehaviour, IDamageReceiver
         }
         if(passTimeGenerated >= disappearTiming)
         {
-            
+            Debug.Log("時間経過で岩が消失します");
             InitializeRock();
             gameObject.SetActive(false);
         }
@@ -88,10 +92,11 @@ public class RockBox : MonoBehaviour, IDamageReceiver
             transform.position += new Vector3(0,groundDistance,0);
             fixedPosition = transform.position;
         }
-        Collider2D hit2 = Physics2D.OverlapBox(transform.position,col.size*new Vector2(1,0.99f),0f,groundlayer);
-        if(hit2 != null)
+        RaycastHit2D hit2 = Physics2D.Raycast(transform.position, Vector2.right, wideHalf, groundlayer);
+        hit2 = Physics2D.Raycast(transform.position, Vector2.left, wideHalf, groundlayer);
+        if(hit2)
         {
-            Debug.Log("ひびの生成に失敗しました");
+            Debug.Log("壁があるから生成失敗");
             InitializeRock();
             gameObject.SetActive(false);
             return;
@@ -104,6 +109,8 @@ public class RockBox : MonoBehaviour, IDamageReceiver
     {
         canCheck = true;
         isCreaking = false;//いらないと思うけど一応.
+        anim.SetBool("canPopRock",false);
+        anim.SetBool("canReStart",true);
         passTimeGenerated = 0;
         currentHP = rockHP;
         groundDistance = 0;//いらないと思うけど一応.
