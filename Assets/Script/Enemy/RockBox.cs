@@ -31,6 +31,7 @@ public class RockBox : MonoBehaviour, IDamageReceiver
     // Update is called once per frame
     void Update()
     {
+        BreakRock();
         passTimeGenerated += Time.deltaTime;
         if(isCreaking)
         {
@@ -79,6 +80,7 @@ public class RockBox : MonoBehaviour, IDamageReceiver
             Debug.Log("地面がないため生成を中止します");
             InitializeRock();
             gameObject.SetActive(false);
+            return;
         }
         else
         {
@@ -92,6 +94,7 @@ public class RockBox : MonoBehaviour, IDamageReceiver
             Debug.Log("ひびの生成に失敗しました");
             InitializeRock();
             gameObject.SetActive(false);
+            return;
         }
         canCheck = false;
         isCreaking = true;
@@ -106,6 +109,11 @@ public class RockBox : MonoBehaviour, IDamageReceiver
         groundDistance = 0;//いらないと思うけど一応.
     }
     //消滅エフェクト用のメソッド.
+    public void BreakRock()
+    {
+        if(!canBroken)return;
+        gameObject.SetActive(false);
+    }
 
     public void OnDamaged(float damage, Vector2 knockback)
     {
@@ -113,7 +121,7 @@ public class RockBox : MonoBehaviour, IDamageReceiver
         if(currentHP <= 0)
         {
             InitializeRock();
-            gameObject.SetActive(false);
+            canBroken = true;
         }
     }
 }

@@ -1,4 +1,3 @@
-using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -435,8 +434,9 @@ public class EnemyController : MonoBehaviour, IDamageReceiver
         {
             for(int i = 0; i < dataofenemy.enemyAttackObj.Length; i++)
             {
-                dataofenemy.enemyAttackObj[i].SetActive(true);
                 Debug.Log("オブジェクトの生成を開始します");
+                dataofenemy.enemyAttackObj[i].SetActive(true);
+                dataofenemy.enemyAttackObj[i].transform.position = playertransform.position + dataofenemy.enemyObjPopOffsetFromPlayer[i];
                 dataofenemy.blueRockcs[i].CheckCanGenerate();
             }
             hadGenerate = true;
