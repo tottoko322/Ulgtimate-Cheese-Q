@@ -250,9 +250,9 @@ public class PlayerController : MonoBehaviour, IDamageReceiver
     private float evasionInvicibleTimer;
     private bool finishEvasionInvicibleTime;
     private bool canEvasion = true;
-    private bool reEvasion;
+    //private bool reEvasion;
     private float evasionRemaining;
-    private LocomotionState beforeEvasionState;
+    //private LocomotionState beforeEvasionState;
 
     private Rigidbody2D rb;
     private InputActionMap keyControl;
@@ -350,21 +350,22 @@ public class PlayerController : MonoBehaviour, IDamageReceiver
         //Debug.Log(charging3Timer);
         //Debug.Log(isEvasionInvicible);
         //Debug.Log(evasionInvicibleTimer);
+        //Debug.Log(canEvasion);
     }
 
     private void ReadInput() //入力取得
     {
-        if (DiaMana != null && DiaMana.isDialogue)
-        {
-            moveInput = Vector2.zero;
-            jumpPressed = false;
-            jumpHeld = false;
-            jumpReleased = false;
-            isWallKick = false;
-            canWallKick = false;
-            isAttack = false;
-            return;
-        }
+        //if (DiaMana != null && DiaMana.isDialogue)
+        //{
+        //    moveInput = Vector2.zero;
+        //    jumpPressed = false;
+        //    jumpHeld = false;
+        //    jumpReleased = false;
+        //    isWallKick = false;
+        //    canWallKick = false;
+        //    isAttack = false;
+        //    return;
+        //}
 
         if (CurrentActionState == ActionState.Dead || CurrentActionState == ActionState.Hurt || isEvasion) //死亡orノックバックor回避中で入力できない
         {
@@ -395,7 +396,7 @@ public class PlayerController : MonoBehaviour, IDamageReceiver
         {
             Debug.Log("回避開始");
             isEvasion = true;
-            beforeEvasionState = CurrentLocomotionState;
+            //beforeEvasionState = CurrentLocomotionState;
         }
 
         //壁キックの入力
@@ -416,7 +417,7 @@ public class PlayerController : MonoBehaviour, IDamageReceiver
             {
                 jumpPressed = true;
 
-                Debug.Log("ジャンプ入力");
+                //Debug.Log("ジャンプ入力");
             }
 
             jumpHeld = jump.IsPressed();
@@ -764,7 +765,7 @@ public class PlayerController : MonoBehaviour, IDamageReceiver
 
             //回避の変数の初期化
             isEvasion = false;
-            reEvasion = false;
+            //reEvasion = false;
             startEvasionInWalling = false;
             isEvasionInvicible = false;
             finishEvasionInvicibleTime = false;
@@ -1048,7 +1049,7 @@ public class PlayerController : MonoBehaviour, IDamageReceiver
 
             if (jumpHeld && jumpHoldTimer < maxJumpHoldTime && rb.linearVelocity.y > 0 && CurrentLocomotionState != LocomotionState.ClimbingLedge) //高さ調節
             {
-                Debug.Log("高さ調節");
+                //Debug.Log("高さ調節");
                 rb.AddForce(Vector2.up * jumpHoldForce, ForceMode2D.Force);
                 jumpHoldTimer += Time.fixedDeltaTime;
             }
@@ -1286,7 +1287,7 @@ public class PlayerController : MonoBehaviour, IDamageReceiver
                 Debug.Log("回避終了");
 
                 isEvasion = false;
-                reEvasion = false;
+                //reEvasion = false;
                 startEvasionInWalling = false;
                 finishEvasionInvicibleTime = false;
                 isEvasionInvicible = false;
@@ -1309,7 +1310,12 @@ public class PlayerController : MonoBehaviour, IDamageReceiver
             return;
         }
 
-        if ((beforeEvasionState == LocomotionState.Airborne || beforeEvasionState == LocomotionState.WallCling) && CurrentLocomotionState == LocomotionState.Grounded)
+        if (CurrentLocomotionState == LocomotionState.Grounded || CurrentLocomotionState == LocomotionState.WallCling)
+        {
+            canEvasion = true;
+        }
+
+        /*if ((beforeEvasionState == LocomotionState.Airborne || beforeEvasionState == LocomotionState.WallCling) && CurrentLocomotionState == LocomotionState.Grounded)
         {
             canEvasion = true;
         }
@@ -1322,6 +1328,6 @@ public class PlayerController : MonoBehaviour, IDamageReceiver
         {
             canEvasion = true;
             //Debug.Log("evasion復活");
-        }
+        }*/
     }
 }

@@ -5876,7 +5876,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f9e29962335f595499e741e6a26f3549, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SignScript
-  storyDialogue: 0
+  storyDialogue: 1
   beginDialogueAfterInFrontOfSign: 0
   isFrontSign: 0
   startDialogueAfterBotton: 0
@@ -5889,7 +5889,7 @@ Transform:
   m_GameObject: {fileID: 936906141}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -0.47429, y: 2.27581, z: 0}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -9996,13 +9996,13 @@ MonoBehaviour:
   attack2Range: 1.7
   attack2Position: {x: 1, y: 0.3}
   timeUntillAttack2: 0.4230769
-  hitNumberUntllAttack2: 2
+  hitNumberUntllAttack2: 3
   playerAttack3Damage: 0
   playerGiveKnockBack3: {x: 2, y: 2}
   playerAttack3InvincibleTime: 0
   attack3Range: 1.5
   attack3Position: {x: 0.7, y: 0.3}
-  chargingTimeUntillAttack3: 0.35
+  chargingTimeUntillAttack3: 0.351
   hurtTime: 1
   playerHp: 1
   evasionDistance: 3
@@ -10605,7 +10605,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 7393284672050839887, guid: e9425cbdf28fb994eb7ae1267f74266a, type: 3}
       propertyPath: m_IsActive
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -11951,7 +11951,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SignScript
   storyDialogue: 0
-  beginDialogueAfterInFrontOfSign: 0
+  beginDialogueAfterInFrontOfSign: 1
   isFrontSign: 0
   startDialogueAfterBotton: 0
 --- !u!1 &1986032524
@@ -12439,7 +12439,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: 0, y: 438}
+  m_AnchoredPosition: {x: 0, y: -0.000030517578}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &2096413962
