@@ -838,7 +838,6 @@ public class PlayerController : MonoBehaviour, IDamageReceiver
             {
                 Vector2 knockBack = new Vector2(Mathf.Abs(playerGiveKnockBack1.x) * moveInputX, playerGiveKnockBack1.y);
                 target.TakeDamage(playerAttack1Damage, knockBack, playerAttack1InvincibleTime);
-                Debug.Log(playerAttack1Damage);
             }
         }
     }
