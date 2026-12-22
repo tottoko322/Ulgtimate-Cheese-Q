@@ -56,7 +56,7 @@ public class PlayerController : MonoBehaviour, IDamageReceiver
     private float boxRayLength;
 
     private float jumpHoldTimer = 0f;
-    private float ledgeJumpTimer = 0f;
+    //private float ledgeJumpTimer = 0f;
 
     [Header("Air Movement")]
     [SerializeField]
@@ -334,7 +334,7 @@ public class PlayerController : MonoBehaviour, IDamageReceiver
         UpdateAnimation();
 
         //Debug.Log($"isAttack: {isAttack}, ActionState: {CurrentActionState}");
-        Debug.Log(CurrentLocomotionState);
+        //Debug.Log(CurrentLocomotionState);
         //Debug.Log(CurrentActionState);
         //Debug.Log(previousState);
         //Debug.Log(wallDirection);
@@ -349,6 +349,7 @@ public class PlayerController : MonoBehaviour, IDamageReceiver
         //Debug.Log(isEvasion);
         //Debug.Log(charging3Timer);
         //Debug.Log(isEvasionInvicible);
+        //Debug.Log(evasionInvicibleTimer);
     }
 
     private void ReadInput() //入力取得
@@ -368,11 +369,6 @@ public class PlayerController : MonoBehaviour, IDamageReceiver
         if (CurrentActionState == ActionState.Dead || CurrentActionState == ActionState.Hurt || isEvasion) //死亡orノックバックor回避中で入力できない
         {
             return;
-        }
-
-        if (CurrentLocomotionState == LocomotionState.ClimbingLedge)
-        {
-            
         }
 
         //アタックの入力
@@ -1040,7 +1036,7 @@ public class PlayerController : MonoBehaviour, IDamageReceiver
                         hasUsedAirJumpAnimation = true;
                         canWallKick = false;
 
-                        ledgeJumpTimer = 0f;
+                        //ledgeJumpTimer = 0f;
                     }
                     else
                     {
@@ -1293,6 +1289,9 @@ public class PlayerController : MonoBehaviour, IDamageReceiver
                 reEvasion = false;
                 startEvasionInWalling = false;
                 finishEvasionInvicibleTime = false;
+                isEvasionInvicible = false;
+
+                evasionInvicibleTimer = 0f;
 
                 evasionRemaining = evasionDistance;
 
