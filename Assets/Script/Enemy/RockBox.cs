@@ -14,6 +14,7 @@ public class RockBox : MonoBehaviour, IDamageReceiver
     [Header("現在値の確認")]
     [SerializeField] private float currentHP;
     public bool isCreaking{get ; private set;}
+    private bool canCheck;
     private float passTimeGenerated;
     private float groundDistance;
     private Vector2 fixedPosition;
@@ -25,30 +26,6 @@ public class RockBox : MonoBehaviour, IDamageReceiver
 
     
 
-    void Start()
-    {
-        RaycastHit2D hit = Physics2D.Raycast(transform.position, Vector2.down, groundMaxOffset, groundlayer);
-        if(!hit)
-        {
-            Debug.Log("地面がないため生成を中止します");
-            Destroy(gameObject);
-        }
-        else
-        {
-            groundDistance = centerTall - hit.distance;
-            transform.position += new Vector3(0,groundDistance,0);
-            fixedPosition = transform.position;
-        }
-
-        /*Collider2D hit = Physics2D.OverlapBox(transform.position,col.size,0f);
-        if(hit != null)
-        {
-            Debug.Log("ひびの生成に失敗しました");
-            Destroy(gameObject);
-        }
-        isCreaking = true;
-        Debug.Log("ひびの生成に成功しました");*/
-    }
 
     // Update is called once per frame
     void Update()
@@ -70,7 +47,8 @@ public class RockBox : MonoBehaviour, IDamageReceiver
         }
         if(passTimeGenerated >= disappearTiming)
         {
-            Destroy(gameObject);
+            
+            gameObject.SetActive(false);
         }
     }
 
@@ -90,13 +68,48 @@ public class RockBox : MonoBehaviour, IDamageReceiver
             }
         }
     }
+    public void CheckCanGenerate()
+    {
+        if(!canCheck)return;
+        RaycastHit2D hit = Physics2D.Raycast(transform.position, Vector2.down, groundMaxOffset, groundlayer);
+        if(!hit)
+        {
+            Debug.Log("地面がないため生成を中止します");
+            gameObject.SetActive(false);
+        }
+        else
+        {
+            groundDistance = centerTall - hit.distance;
+            transform.position += new Vector3(0,groundDistance,0);
+            fixedPosition = transform.position;
+        }
+        Collider2D hit2 = Physics2D.OverlapBox(transform.position,col.size*0.9f,0f,groundlayer);//0.9fは全範囲だと地面巻き込みそうだったから.
+        if(hit2 != null)
+        {
+            Debug.Log("ひびの生成に失敗しました");
+            gameObject.SetActive(false);
+        }
+        canCheck = false;
+        isCreaking = true;
+        Debug.Log("ひびの生成に成功しました");
+    }
+    public void InitializeRock()
+    {
+        canCheck = true;
+        isCreaking = false;//いらないと思うけど一応.
+        passTimeGenerated = 0;
+        currentHP = rockHP;
+        groundDistance = 0;//いらないと思うけど一応.
+
+        gameObject.SetActive(false);
+    }
 
     public void OnDamaged(float damage, Vector2 knockback)
     {
         currentHP -= damage;
         if(currentHP <= 0)
         {
-            Destroy(gameObject);
+            gameObject.SetActive(false);
         }
     }
 }
