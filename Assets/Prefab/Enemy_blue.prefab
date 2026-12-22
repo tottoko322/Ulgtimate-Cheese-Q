@@ -15,6 +15,7 @@ GameObject:
   - component: {fileID: 838123304809606396}
   - component: {fileID: -2952670652474143236}
   - component: {fileID: 7457795264136377241}
+  - component: {fileID: 6016199483318153780}
   m_Layer: 8
   m_Name: Enemy_blue
   m_TagString: Untagged
@@ -261,6 +262,18 @@ Rigidbody2D:
   m_SleepingMode: 1
   m_CollisionDetection: 0
   m_Constraints: 4
+--- !u!114 &6016199483318153780
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7882113563007020431}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f707d39de94df6946b03a34ecdc9b7d6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Damageable
 --- !u!1001 &931518544925348922
 PrefabInstance:
   m_ObjectHideFlags: 0

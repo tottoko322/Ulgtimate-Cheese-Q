@@ -15,6 +15,7 @@ GameObject:
   - component: {fileID: 8729764394951550939}
   - component: {fileID: 631577167737470470}
   - component: {fileID: 2621307393208671590}
+  - component: {fileID: -4607167942325781944}
   m_Layer: 0
   m_Name: BlueAttackObj
   m_TagString: Untagged
@@ -240,3 +241,15 @@ Rigidbody2D:
   m_SleepingMode: 1
   m_CollisionDetection: 0
   m_Constraints: 4
+--- !u!114 &-4607167942325781944
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4139119578067079245}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f707d39de94df6946b03a34ecdc9b7d6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Damageable
