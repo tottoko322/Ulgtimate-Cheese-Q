@@ -5,6 +5,7 @@ public class RockBox : MonoBehaviour, IDamageReceiver
     [Header("岩の設定値")]
     [SerializeField] private float rockHP;
     [SerializeField] private float popRockTiming;
+    [SerializeField] private float popTime;
     [SerializeField] private float disappearTiming;
     [SerializeField] private float centerTall;
     [SerializeField] private float wideHalf;
@@ -15,9 +16,11 @@ public class RockBox : MonoBehaviour, IDamageReceiver
     [Header("現在値の確認")]
     [SerializeField] private float currentHP;
     public bool isCreaking{get ; private set;}
+    public bool isPoping{get; private set;}
     private bool canCheck = true;
     public bool canBroken = false;
     private float passTimeGenerated;
+    private float passTimePop;
     private float groundDistance;
     private Vector2 fixedPosition;
     [Header("Component等取得")]
@@ -49,7 +52,8 @@ public class RockBox : MonoBehaviour, IDamageReceiver
         else
         {
             transform.position = fixedPosition;
-            Rock();
+            if(isPoping)Pop();
+            else Rock();
         }
         if(passTimeGenerated >= disappearTiming)
         {
@@ -59,7 +63,12 @@ public class RockBox : MonoBehaviour, IDamageReceiver
         }
     }
 
-    void Rock()
+    void Pop()//攻撃判定はここに。
+    {
+        passTimePop += Time.deltaTime;
+        if(passTimePop>=popTime)isPoping=false;
+    }
+    void Rock()//あれ？FixedUpdateに入れるべきでは？.
     {
         RaycastHit2D hit = Physics2D.Raycast(transform.position + rayOffset, Vector2.up, rayLength, playerlayer);
         if(hit)
@@ -117,9 +126,11 @@ public class RockBox : MonoBehaviour, IDamageReceiver
         canCheck = true;
         canBroken = false;
         isCreaking = false;//いらないと思うけど一応.
+        isPoping = false;
         anim.SetBool("canPopRock",false);
         anim.SetBool("canReStart",true);
         passTimeGenerated = 0;
+        passTimePop = 0;
         currentHP = rockHP;
         groundDistance = 0;//いらないと思うけど一応.
     }
