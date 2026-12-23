@@ -27,7 +27,8 @@ public class RockBox : MonoBehaviour, IDamageReceiver
     [SerializeField] private BoxCollider2D col;
     [SerializeField] private SpriteRenderer sr;
     [SerializeField] private Animator anim;
-    [SerializeField] private ParticleSystem ps;
+    [SerializeField] private ParticleSystem psCreak;
+    [SerializeField] private ParticleSystem psDestroy;
     [SerializeField] private EffectManager effectman;
     [SerializeField] private LayerMask playerlayer;
     [SerializeField] private LayerMask groundlayer;
@@ -121,11 +122,13 @@ public class RockBox : MonoBehaviour, IDamageReceiver
         }
         canCheck = false;
         isCreaking = true;
-        //effectman.public void PlayCrackEffect(transform); 
+        //effectman.PlayCrackEffect(transform); 
+        psCreak.Play();
         Debug.Log("ひびの生成に成功しました");
     }
     public void InitializeRock()//壊す前の挙動.
     {
+        Debug.Log("岩を初期化します");
         canCheck = true;
         canBroken = false;
         isCreaking = false;//いらないと思うけど一応.
@@ -148,6 +151,7 @@ public class RockBox : MonoBehaviour, IDamageReceiver
             return;
         }
         //effectman.PlayEnemyDeathEffect(transform.position);
+        psDestroy.Play();
         canBroken = false;
         Debug.Log("壊すね");
         gameObject.SetActive(false);
