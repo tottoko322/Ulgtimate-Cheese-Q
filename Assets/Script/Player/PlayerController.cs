@@ -299,6 +299,8 @@ public class PlayerController : MonoBehaviour, IDamageReceiver
 
     void FixedUpdate()
     {
+        if (GameTimeController.IsGameplayBlocked)
+            return;
         UpdateGroundState();
         UpdateWallState();
         UpdateLocomotionState();
@@ -353,19 +355,26 @@ public class PlayerController : MonoBehaviour, IDamageReceiver
         //Debug.Log(canEvasion);
     }
 
+    public void ClearPendingInput()
+    {
+        moveInput = Vector2.zero;
+        jumpPressed = false;
+        jumpHeld = false;
+        jumpReleased = false;
+        isWallKick = false;
+        canWallKick = false;
+        stopFastFalling = false;
+        if (CurrentActionState != ActionState.Attacking)
+            isAttack = false;
+    }
+
     private void ReadInput() //入力取得
     {
-        //if (DiaMana != null && DiaMana.isDialogue)
-        //{
-        //    moveInput = Vector2.zero;
-        //    jumpPressed = false;
-        //    jumpHeld = false;
-        //    jumpReleased = false;
-        //    isWallKick = false;
-        //    canWallKick = false;
-        //    isAttack = false;
-        //    return;
-        //}
+        if (GameTimeController.IsGameplayBlocked || (DiaMana != null && DiaMana.isDialogue))
+        {
+            ClearPendingInput();
+            return;
+        }
 
         if (CurrentActionState == ActionState.Dead || CurrentActionState == ActionState.Hurt || isEvasion) //死亡orノックバックor回避中で入力できない
         {
