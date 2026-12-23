@@ -24,12 +24,9 @@ public class RockBox : MonoBehaviour, IDamageReceiver
     private float groundDistance;
     private Vector2 fixedPosition;
     [Header("Component等取得")]
-    [SerializeField] private BoxCollider2D col;
-    [SerializeField] private SpriteRenderer sr;
     [SerializeField] private Animator anim;
     [SerializeField] private ParticleSystem psCreak;
     [SerializeField] private ParticleSystem psDestroy;
-    [SerializeField] private EffectManager effectman;
     [SerializeField] private LayerMask playerlayer;
     [SerializeField] private LayerMask groundlayer;
 

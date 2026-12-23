@@ -32,7 +32,7 @@ Transform:
   m_GameObject: {fileID: 4139119578067079245}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -0.17671, y: -1.1925, z: 0}
+  m_LocalPosition: {x: -4.1, y: -4.2, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -90,21 +90,20 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::RockBox
   rockHP: 10
-  popRockTiming: 0
-  popTime: 0
+  popRockTiming: 1
+  popTime: 1
   disappearTiming: 5
   centerTall: 2
   wideHalf: 0.75
   groundMaxOffset: 5
-  rayOffset: {x: 2, y: 0, z: 0}
-  rayLength: 3
-  boundForce: {x: 5, y: 1}
+  rayOffset: {x: 0.25, y: 0, z: 0}
+  rayLength: 1.5
+  boundForce: {x: 2, y: 1}
   currentHP: 0
   canBroken: 0
-  col: {fileID: 0}
-  sr: {fileID: 8729764394951550939}
   anim: {fileID: 784460691521718336}
-  ps: {fileID: 0}
+  psCreak: {fileID: 0}
+  psDestroy: {fileID: 0}
   playerlayer:
     serializedVersion: 2
     m_Bits: 128

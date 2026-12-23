@@ -128,8 +128,8 @@ MonoBehaviour:
   - {fileID: 489656684253937087}
   - {fileID: 3863086266417103991}
   enemyObjPopOffsetFromPlayer:
-  - {x: 1, y: 0, z: 0}
-  - {x: -1, y: 0, z: 0}
+  - {x: 2, y: 0, z: 0}
+  - {x: -2, y: 0, z: 0}
   enemyObjPopOffsetFromEnemy: []
   enemyObjPopTiming: 2.5
   blueRockcs:
