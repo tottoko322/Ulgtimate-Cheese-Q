@@ -1,5 +1,11 @@
 using UnityEngine;
 
+// 回避などで被弾を拒否した場合は、被弾後の無敵時間も発生させない。
+public interface IDamageGuard
+{
+    bool CanReceiveDamage { get; }
+}
+
 public class Damageable : MonoBehaviour
 {
     [Tooltip("受け付ける攻撃。通常はAll、3段目だけ有効にする場合はThirdを指定します。")]
@@ -33,15 +39,22 @@ public class Damageable : MonoBehaviour
 
     public void TakeDamage(float damage, Vector2 knockBack, float invincibleTime, AttackStage stage)
     {
+        TryTakeDamage(damage, knockBack, invincibleTime, stage);
+    }
+
+    public bool TryTakeDamage(float damage, Vector2 knockBack, float invincibleTime, AttackStage stage)
+    {
         if (!isActiveAndEnabled || receiver == null || invincibleTimer > 0f
-            || !acceptedAttackStages.Allows(stage))
+            || !acceptedAttackStages.Allows(stage)
+            || (receiver is IDamageGuard guard && !guard.CanReceiveDamage))
         {
-            return;
+            return false;
         }
 
         receiver.OnDamaged(damage, knockBack);
 
         invincibleTimer = Mathf.Max(0f, invincibleTime);
+        return true;
     }    
     
 }

@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
+[DefaultExecutionOrder(100)]
 [DisallowMultipleComponent]
 [RequireComponent(typeof(Collider2D))]
 public class Hitbox : MonoBehaviour
@@ -8,6 +9,10 @@ public class Hitbox : MonoBehaviour
     [SerializeField] private Damageable owner;
     [SerializeField] private AttackData attackData = new AttackData();
     [SerializeField] private LayerMask targetLayers = 0;
+    [Tooltip("攻撃中だけ有効にする手足や武器の食らい判定")]
+    [SerializeField] private Hurtbox extendedHurtbox;
+    [Tooltip("移行中のシーンで、Hurtboxが未配置の相手も攻撃対象にする")]
+    [SerializeField] private bool includeLegacyTargets;
 
     private Collider2D hitCollider;
     private readonly List<Collider2D> overlaps = new List<Collider2D>();
@@ -59,11 +64,15 @@ public class Hitbox : MonoBehaviour
         hitTargets.Clear();
         isAttacking = true;
         hitCollider.enabled = true;
+        if (extendedHurtbox != null)
+            extendedHurtbox.SetReceiving(true);
     }
 
     public void EndAttack()
     {
         isAttacking = false;
+        if (extendedHurtbox != null)
+            extendedHurtbox.SetReceiving(false);
         if (hitCollider != null)
         {
             hitCollider.enabled = false;
@@ -74,7 +83,7 @@ public class Hitbox : MonoBehaviour
 
     private void FixedUpdate()
     {
-        if (!isAttacking)
+        if (!isAttacking || GameTimeController.IsGameplayBlocked)
         {
             return;
         }
@@ -90,30 +99,38 @@ public class Hitbox : MonoBehaviour
         overlaps.Clear();
         hitCollider.Overlap(filter, overlaps);
 
-        foreach (Collider2D other in overlaps)
+        for (int i = 0; i < overlaps.Count && isAttacking; i++)
         {
-            if (!isAttacking)
-            {
-                break;
-            }
+            Collider2D other = overlaps[i];
             if (other == null || !other.enabled || !other.gameObject.activeInHierarchy)
             {
                 continue;
             }
 
-            Hurtbox hurtbox = other.GetComponent<Hurtbox>();
-            if (hurtbox == null || !hurtbox.IsReceiving)
+            Damageable target = FindReceiver(other);
+            if (target == null || target == owner || hitTargets.Contains(target))
             {
                 continue;
             }
 
-            Damageable target = hurtbox.Receiver;
-            if (target == owner || !hitTargets.Add(target))
+            if (target.TryTakeDamage(damage, knockBack, invincibleTime, attackStage))
             {
-                continue;
+                hitTargets.Add(target);
             }
-            target.TakeDamage(damage, knockBack, invincibleTime, attackStage);
         }
+    }
+
+    private Damageable FindReceiver(Collider2D other)
+    {
+        if (other.TryGetComponent(out Hurtbox hurtbox))
+            return hurtbox.IsReceiving ? hurtbox.Receiver : null;
+
+        // 専用の食らい判定を持つ相手は、物理衝突用の本体から被弾させない。
+        if (!includeLegacyTargets || other.TryGetComponent<Hitbox>(out _))
+            return null;
+        Damageable target = other.GetComponentInParent<Damageable>();
+        return target != null && target.GetComponentInChildren<Hurtbox>(true) == null
+            ? target : null;
     }
 
     private void OnDisable()

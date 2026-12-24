@@ -3,7 +3,7 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.Haptics;
 
-public class PlayerController : MonoBehaviour, IDamageReceiver
+public class PlayerController : MonoBehaviour, IDamageReceiver, IDamageGuard
 {
     public enum LocomotionState
     {
@@ -117,6 +117,13 @@ public class PlayerController : MonoBehaviour, IDamageReceiver
     //[SerializeField]
     //[Tooltip("ledgejumpの受け入れ時間")]
     //private float ledgeJumpInputWindow;
+
+    [Header("攻撃判定")]
+    [Tooltip("3段共通の子オブジェクト。各段の中心と半径を下で設定します。")]
+    [SerializeField] private Hitbox attackHitbox;
+    private CircleCollider2D attackCircle;
+    private readonly AttackData meleeAttack = new AttackData();
+    public bool CanReceiveDamage => playerHp > 0f && !isEvasionInvicible;
 
     [Header("Attack1")]
     [SerializeField]
@@ -275,6 +282,8 @@ public class PlayerController : MonoBehaviour, IDamageReceiver
         rb = GetComponent<Rigidbody2D>();
 
         anim = GetComponent<Animator>();
+        if (attackHitbox != null)
+            attackCircle = attackHitbox.GetComponent<CircleCollider2D>();
 
         keyControl = inputActions.FindActionMap("KeyControl", true);
 
@@ -442,12 +451,12 @@ public class PlayerController : MonoBehaviour, IDamageReceiver
         if (moveRight.IsPressed())
         {
             moveInput.x += 1;
-            moveInputX = 1;
+            if (CurrentActionState != ActionState.Attacking) moveInputX = 1;
         }
         if (moveLeft.IsPressed())
         {
             moveInput.x -= 1;
-            moveInputX = -1;
+            if (CurrentActionState != ActionState.Attacking) moveInputX = -1;
         }
         if (wallUp.IsPressed())
         {
@@ -704,7 +713,7 @@ public class PlayerController : MonoBehaviour, IDamageReceiver
             if (CurrentLocomotionState == LocomotionState.WallCling)
             {
                 moveInputX = -wallDirection;
-                transform.localScale = new Vector3(-moveInputX, 1f, 1f); //壁張り付き中に攻撃初段を出したときの向きの調整
+                transform.localScale = new Vector3(moveInputX, 1f, 1f); //壁張り付き中に攻撃初段を出したときの向きの調整
 
                 transform.position += new Vector3(-wallDirection * 0.3f, 0f, 0f); //壁から離れた後に攻撃初段
                 Debug.Log("壁張り付き中に攻撃初段");
@@ -834,70 +843,80 @@ public class PlayerController : MonoBehaviour, IDamageReceiver
         moveInput = Vector2.zero;
     }
 
-    private void Attack1() //アタック１の判定を出す(アタック１のアニメーションの途中で呼び出される)
+    // 攻撃クリップのAnimation Eventから、段ごとに1回だけ開始する。
+    private void Attack1()
     {
-        Debug.Log("アタック１");
-
-        Collider2D hit1 = Physics2D.OverlapCircle(new Vector2(transform.position.x + attack1Position.x * moveInputX, transform.position.y + attack1Position.y), attack1Range, enemyLayer);
-
-        if (hit1 != null)
-        {
-            Damageable target = hit1.GetComponentInParent<Damageable>();
-            if (target != null)
-            {
-                Vector2 knockBack = new Vector2(Mathf.Abs(playerGiveKnockBack1.x) * moveInputX, playerGiveKnockBack1.y);
-                target.TakeDamage(playerAttack1Damage, knockBack, playerAttack1InvincibleTime);
-            }
-        }
+        if (isAttack)
+            BeginMelee(AttackStage.First, attack1Position, attack1Range,
+                playerAttack1Damage, playerGiveKnockBack1, playerAttack1InvincibleTime);
     }
 
-    private void Attack2() //アタック２の判定を出す(アタック２のアニメーションの途中で呼び出される)
+    private void Attack2()
     {
-        if (!chargingLevel2 || CurrentActionState == ActionState.Hurt)
+        if (canAttack2)
+            BeginMelee(AttackStage.Second, attack2Position, attack2Range,
+                playerAttack2Damage, playerGiveKnockBack2, playerAttack2InvincibleTime);
+    }
+
+    private void Attack3()
+    {
+        chargingForAttack3 = false;
+        if (canAttack3)
+            BeginMelee(AttackStage.Third, attack3Position, attack3Range,
+                playerAttack3Damage, playerGiveKnockBack3, playerAttack3InvincibleTime);
+    }
+
+    private void BeginMelee(AttackStage stage, Vector2 center, float radius,
+        float damage, Vector2 knockBack, float invincibleTime)
+    {
+        if (playerDamaged || playerHp <= 0f || CurrentActionState != ActionState.Attacking
+            || radius <= 0f || GameTimeController.IsGameplayBlocked)
+            return;
+
+        if (attackHitbox == null)
         {
+            // 旧テストシーンでは従来の判定を維持する。
+            center.x *= moveInputX;
+            Collider2D hit = Physics2D.OverlapCircle((Vector2)transform.position + center, radius, enemyLayer);
+            Damageable target = hit != null ? hit.GetComponentInParent<Damageable>() : null;
+            if (target != null)
+            {
+                knockBack.x = Mathf.Abs(knockBack.x) * moveInputX;
+                target.TakeDamage(damage, knockBack, invincibleTime, stage);
+            }
             return;
         }
 
-        Debug.Log("アタック２");
-        Collider2D hit2 = Physics2D.OverlapCircle(new Vector2(transform.position.x + attack2Position.x * moveInputX, transform.position.y + attack2Position.y), attack2Range, enemyLayer);
-
-        if (hit2 != null)
+        if (attackCircle == null)
         {
-            Damageable target = hit2.GetComponentInParent<Damageable>();
-            if (target != null)
-            {
-                Vector2 knockBack = new Vector2(Mathf.Abs(playerGiveKnockBack2.x) * moveInputX, playerGiveKnockBack2.y);
-                target.TakeDamage(playerAttack2Damage, knockBack, playerAttack2InvincibleTime);
-                Debug.Log(playerAttack2Damage);
-            }
+            Debug.LogError("PlayerのHitboxにはCircleCollider2Dが必要です", attackHitbox);
+            return;
         }
+        // 左右反転は親のScaleで1回だけ行う。
+        attackCircle.offset = center;
+        attackCircle.radius = radius;
+        meleeAttack.stage = stage;
+        meleeAttack.damage = damage;
+        meleeAttack.knockBack = knockBack;
+        meleeAttack.invincibleTime = invincibleTime;
+        attackHitbox.BeginAttack(moveInputX, meleeAttack);
     }
 
-    private void Attack3() //アタック３の判定を出す(アタック３のアニメーションの途中で呼び出される)
+    private void EndMelee()
     {
-        Debug.Log("アタック３");
-        Collider2D hit3 = Physics2D.OverlapCircle(new Vector2(transform.position.x + attack3Position.x * moveInputX, transform.position.y + attack3Position.y), attack3Range, enemyLayer);
-        chargingForAttack3 = false;
+        if (attackHitbox != null)
+            attackHitbox.EndAttack();
+    }
 
-        if (hit3 != null)
-        {
-            Damageable target = hit3.GetComponentInParent<Damageable>();
-            if (target != null)
-            {
-                Vector2 knockBack = new Vector2(Mathf.Abs(playerGiveKnockBack3.x) * moveInputX, playerGiveKnockBack3.y);
-                target.TakeDamage(playerAttack3Damage, knockBack, playerAttack3InvincibleTime);
-
-                Debug.Log("アタック３成功");
-            }
-        }
-        else
-        {
-            Debug.Log("アタック３失敗");
-        }
+    private void OnDisable()
+    {
+        EndMelee();
     }
 
     private void afterAttack1()
     {
+        EndMelee();
+        if (playerDamaged || playerHp <= 0f) return;
         Debug.Log("アタック１アニメーション終了");
         isAttack = false;
 
@@ -925,6 +944,8 @@ public class PlayerController : MonoBehaviour, IDamageReceiver
     }
     private void afterAttack2()
     {
+        EndMelee();
+        if (playerDamaged || playerHp <= 0f) return;
         Debug.Log("アタック２アニメーション終了");
         hitNumber = 0;
         attack2Timer = 0f;
@@ -936,6 +957,8 @@ public class PlayerController : MonoBehaviour, IDamageReceiver
     }
     private void afterAtack3()
     {
+        EndMelee();
+        if (playerDamaged || playerHp <= 0f) return;
         Debug.Log("アタック３アニメーション終了");
         canAttack3 = false;
         chargingLevel3 = false;
@@ -1234,6 +1257,7 @@ public class PlayerController : MonoBehaviour, IDamageReceiver
             return;
         }
 
+        EndMelee();
         playerDamaged = true;
 
         if (playerDamaged)

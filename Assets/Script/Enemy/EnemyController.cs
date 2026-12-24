@@ -12,6 +12,9 @@ public class EnemyController : MonoBehaviour, IDamageReceiver
     //private SpriteRenderer sr;
     [SerializeField] private Animator enemyanim;
     [SerializeField] LayerMask playerLayer;
+    [Tooltip("赤敵の爪。攻撃クリップのイベントで判定を開閉します。")]
+    [SerializeField] private Hitbox clawHitbox;
+    private readonly AttackData clawAttack = new AttackData();
 
     [Header("状態確認(変更非推奨)")]
     public EnemyStatusBox EnemyCurrentStatus{get; private set;}
@@ -102,6 +105,12 @@ public class EnemyController : MonoBehaviour, IDamageReceiver
         if(playertransform == null)
         {
             GameObject Player= GameObject.FindWithTag("Player");
+            if (Player == null)
+            {
+                Debug.LogWarning("Playerが見つかりません", this);
+                enabled = false;
+                return;
+            }
             playertransform = Player.transform;
             Debug.Log("PlayerのTransformを自動取得しました");
         }
@@ -110,6 +119,8 @@ public class EnemyController : MonoBehaviour, IDamageReceiver
     {
         if (GameTimeController.IsGameplayBlocked)
             return;
+        if (clawHitbox != null && EnemyCurrentStatus == EnemyStatusBox.Attack && canChangeStatus)
+            EndClaw();
         if(canChangeStatus)
         {
             BeforeDead();
@@ -237,35 +248,35 @@ public class EnemyController : MonoBehaviour, IDamageReceiver
                 EnemyStatusBox.Dead => "DeadTrigger",
                 _ => "ChaseStatus"//趣味。バグったときは動いていてほしい()
             };
-            enemyanim.SetTrigger(enemyAnimationTrigger);
+            if (EnemyCurrentStatus == EnemyStatusBox.Attack && clawHitbox != null
+                && dataofenemy.EnemyCurrentColor == EnemyData.EnemyColor.Red)
+            {
+                // 近距離でChaseを経由しない場合も、突進と爪を同じ開始点にそろえる。
+                enemyanim.Play("Base Layer.EnemyAnimationAttack", 0, 0f);
+            }
+            else
+            {
+                enemyanim.SetTrigger(enemyAnimationTrigger);
+            }
             EnemyLatestStatu = EnemyCurrentStatus;
             Debug.Log(enemyAnimationTrigger);
             Debug.Log("AnimationのSetTriggerが上記に変更されました");
         }
     }
+    private void FacePlayer()
+    {
+        if (distanceX != 0f)
+            adjustFace = distanceX > 0f ? 1 : -1;
+        Vector3 scale = transform.localScale;
+        scale.x = -adjustFace * Mathf.Abs(scale.x); // 元のスプライトは左向き
+        transform.localScale = scale;
+    }
+
     void ChasePlayer()
     {
-        if(EnemyCurrentStatus == EnemyStatusBox.Chase)
-        {
-            if(distanceX < 0f)
-            {
-                enemyrb.linearVelocityX = -dataofenemy.enemySpeed;//左向き
-                if(transform.localScale.x < 0)
-                {
-                    transform.localScale *= new Vector2(-1,1);
-                    adjustFace = -1;//スプライト左向き想定。
-                }
-            }
-            else if(distanceX > 0f)
-            {
-                enemyrb.linearVelocityX = dataofenemy.enemySpeed;//右向き
-                if(transform.localScale.x > 0)
-                {
-                    transform.localScale *= new Vector2(-1,1);
-                    adjustFace = 1;
-                }
-            }
-        }
+        if (EnemyCurrentStatus != EnemyStatusBox.Chase || distanceX == 0f) return;
+        FacePlayer();
+        enemyrb.linearVelocityX = dataofenemy.enemySpeed * adjustFace;
     }
     void AttackAction()
     {
@@ -292,7 +303,7 @@ public class EnemyController : MonoBehaviour, IDamageReceiver
             switch(dataofenemy.EnemyCurrentColor)
             {
                 case EnemyData.EnemyColor.Red:
-                    DebugAttack();
+                    if (clawHitbox == null) DebugAttack();
                     return;
                 case EnemyData.EnemyColor.Blue:
                     BlueAttack();
@@ -324,16 +335,15 @@ public class EnemyController : MonoBehaviour, IDamageReceiver
     void Dead()
     {
         Debug.Log("enemyDie");
-        while(generatedObjects != null)
-        {
-            Destroy(generatedObjects[0]);
-        }
+        EndClaw();
+        ClearGeneratedObjects();
         gameObject.SetActive(false);//Destroy()の方がいい説.
     }
     public void OnDamaged(float dama, Vector2 knock)
     {
         if(EnemyCurrentStatus != EnemyStatusBox.Dead)
         {
+            EndClaw();
             enemyrb.linearVelocityX = 0f;
             EnemyCurrentStatus = EnemyStatusBox.Hurt;
             //何かでdamageの値を取得する(damagesystemからの取得を想定)
@@ -347,47 +357,25 @@ public class EnemyController : MonoBehaviour, IDamageReceiver
             canChangeStatus = false;
 
             //オブジェクト生成の中断.
-            if(generatedObjects != null)
+            if (dataofenemy.EnemyCurrentColor == EnemyData.EnemyColor.Blue)
             {
-                List<int> removeindex = new List<int>();
-
-                switch(dataofenemy.EnemyCurrentColor)
+                for (int i = generatedObjects.Count - 1; i >= 0; i--)
                 {
-                    case EnemyData.EnemyColor.Red:
-                        Debug.LogWarning("存在しないオブジェクトが生成されています");
-                        return;
-                    case EnemyData.EnemyColor.Blue:
-                        for(int i = 0; i <= generatedObjects.Count; i++)
-                        {
-                            RockBox rockBox = generatedObjects[i].GetComponent<RockBox>();
-                            if (rockBox.isCreaking)
-                            {
-                                if(generatedObjects[i] == null){Debug.LogWarning("一時保存データの削除に失敗しています");break;}//breakでいいのか？switch文からの考察、一回放置.
-                                Destroy(generatedObjects[i]);
-                                removeindex.Add(i);//iを引けばいらない可能性。Countが変化するかと変化したときの影響を正確に判断できないため保留.
-                            }
-                        }
-                        int debugwhile = 0;
-                        while(removeindex != null)
-                        {
-                            generatedObjects.RemoveAt(removeindex[0]);
-                            removeindex.RemoveAt(0);
-                            debugwhile++;
-                            if(debugwhile >= 100)
-                            {
-                                Debug.LogWarning("while文が想定以上の回数繰り返されています");
-                                Destroy(gameObject);
-                            }
-                        }
-                        return;
-                    case EnemyData.EnemyColor.Yellow:
-                        return;
-                    default:
-                        Debug.LogWarning("存在しないオブジェクトが生成されています");
-                        return;
+                    GameObject obj = generatedObjects[i];
+                    if (obj != null && (!obj.TryGetComponent(out RockBox rock) || !rock.isCreaking))
+                        continue;
+                    if (obj != null) Destroy(obj);
+                    generatedObjects.RemoveAt(i);
                 }
             }
         }
+    }
+
+    private void ClearGeneratedObjects()
+    {
+        foreach (GameObject obj in generatedObjects)
+            if (obj != null) Destroy(obj);
+        generatedObjects.Clear();
     }
 
     //Attack()の各種メソッド.
@@ -404,24 +392,40 @@ public class EnemyController : MonoBehaviour, IDamageReceiver
         passTimeAfterAttackGenarate = 0f;
         hadGenerate = false;
         
-        int debugwhile = 0;
-        while(generatedObjects != null)//Listの各要素がnullのとき反応しないかが不安.
+        ClearGeneratedObjects();
+        if (dataofenemy.EnemyCurrentColor == EnemyData.EnemyColor.Red)
         {
-            Destroy(generatedObjects[0]);
-            generatedObjects.RemoveAt(0);
-            debugwhile++;
-            if(debugwhile >= 100)
-            {
-                Debug.LogWarning("while文が想定以上の回数繰り返されています");
-                Destroy(gameObject);
-            }
+            EndClaw();
+            FacePlayer();
         }
     }
-    void RedAttack()
+
+    // 赤敵の爪が伸びるフレームと戻るフレームに対応するAnimation Event。
+    private void BeginClaw()
     {
-        //HitBox?を呼び出すメソッドを想定.
-        //passTimeAfterAttackHitを流用を想定.
+        if (clawHitbox == null || EnemyCurrentStatus != EnemyStatusBox.Attack
+            || dataofenemy.EnemyCurrentColor != EnemyData.EnemyColor.Red
+            || currentHP <= 0f || GameTimeController.IsGameplayBlocked)
+            return;
+
+        clawAttack.stage = AttackStage.Normal;
+        clawAttack.damage = dataofenemy.enemyAttack;
+        clawAttack.knockBack = dataofenemy.enemyGiveKnockBack;
+        clawAttack.invincibleTime = dataofenemy.enemyAttackInvincibleTime;
+        clawHitbox.BeginAttack(adjustFace, clawAttack);
     }
+
+    private void EndClaw()
+    {
+        if (clawHitbox != null)
+            clawHitbox.EndAttack();
+    }
+
+    private void OnDisable()
+    {
+        EndClaw();
+    }
+
     void BlueAttack()
     {
         if(dataofenemy.enemyAttackObj == null || dataofenemy.enemyObjPopOffsetFromPlayer == null)
