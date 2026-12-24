@@ -14,6 +14,11 @@ public class Damageable : MonoBehaviour
     private float invincibleTimer;
     private IDamageReceiver receiver;
 
+#if UNITY_EDITOR
+    public bool IsDamageBlocked => invincibleTimer > 0f
+        || (receiver is IDamageGuard guard && !guard.CanReceiveDamage);
+#endif
+
     private void Awake()
     {
         receiver = GetComponent<IDamageReceiver>();

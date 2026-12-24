@@ -968,12 +968,29 @@ public class PlayerController : MonoBehaviour, IDamageReceiver, IDamageGuard
         isAttack = false;
     }
 
-    private void OnDrawGizmosSelected() //攻撃範囲の図示
-     { 
+#if UNITY_EDITOR
+    // 設定値を読むだけにして、プレビュー中にColliderやシーンを書き換えない。
+    public bool TryGetAttackPreview(Hitbox box, AttackStage stage, out Vector2 center, out float radius)
+    {
+        (center, radius) = stage switch
+        {
+            AttackStage.First  => (attack1Position, attack1Range),
+            AttackStage.Second => (attack2Position, attack2Range),
+            AttackStage.Third  => (attack3Position, attack3Range),
+            _ => (Vector2.zero, 0f)
+        };
+        return box != null && box == attackHitbox;
+    }
+
+    private void OnDrawGizmosSelected()
+    {
+        // 旧テストシーンのみ従来の範囲を表示する。
+        if (attackHitbox != null) return;
         Gizmos.DrawWireSphere( new Vector2(transform.position.x + attack1Position.x * moveInputX, transform.position.y + attack1Position.y), attack1Range );
         Gizmos.DrawWireSphere( new Vector2(transform.position.x + attack2Position.x * moveInputX, transform.position.y + attack2Position.y), attack2Range );
         Gizmos.DrawWireSphere( new Vector2(transform.position.x + attack3Position.x * moveInputX, transform.position.y + attack3Position.y), attack3Range );
-     }
+    }
+#endif
 
     private void HandleGroundedMovement() //地面での左右移動
     {

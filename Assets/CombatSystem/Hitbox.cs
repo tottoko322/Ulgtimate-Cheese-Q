@@ -25,6 +25,11 @@ public class Hitbox : MonoBehaviour
 
     public bool IsAttacking => isAttacking;
 
+#if UNITY_EDITOR
+    public AttackStage ActiveStage => attackStage;
+    public Hurtbox ExtendedHurtbox => extendedHurtbox;
+#endif
+
     private void Awake()
     {
         hitCollider = GetComponent<Collider2D>();
