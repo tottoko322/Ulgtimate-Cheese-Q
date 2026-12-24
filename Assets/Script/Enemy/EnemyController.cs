@@ -1,3 +1,5 @@
+using System.Collections.Generic;
+using Unity.VisualScripting;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -12,13 +14,13 @@ public class EnemyController : MonoBehaviour, IDamageReceiver
     [SerializeField] LayerMask playerLayer;
 
     [Header("状態確認(変更非推奨)")]
-    [SerializeField] private EnemyStatusBox EnemyCurrentStatus;
-    [SerializeField] private EnemyStatusBox EnemyLatestStatu;
+    public EnemyStatusBox EnemyCurrentStatus{get; private set;}
+    public EnemyStatusBox EnemyLatestStatu;
     [SerializeField] private float currentHP;
 
 
     //全体制御。
-    private enum EnemyStatusBox
+    public enum EnemyStatusBox
     {
         Stay,
         Detect,
@@ -34,7 +36,7 @@ public class EnemyController : MonoBehaviour, IDamageReceiver
     private float distanceY;
     private float passTimeAfterDetect;
 
-    //攻撃制御。
+    //攻撃制御.
     private bool isInCoolTime;
     public bool hasHitedEnemyAttack;
     private int adjustFace=-1;//1or-1。
@@ -43,6 +45,10 @@ public class EnemyController : MonoBehaviour, IDamageReceiver
     private float passTimeAfterAttackFixed;
     private float passTimeAfterAttackCool;
     private float passTimeAfterAttackHit;
+    //BlueAttack(),YellowAttack().
+    private float passTimeAfterAttackGenarate;
+    private bool hadGenerate = false;
+    private List<GameObject> generatedObjects = new List<GameObject>();
 
     //被弾死亡制御。
     private float passTimeAfterHurtFixed;
@@ -91,11 +97,19 @@ public class EnemyController : MonoBehaviour, IDamageReceiver
         hasHitedEnemyAttack = false;
         if(dataofenemy.enemyAttackActionForce.Length != dataofenemy.enemyAttackActionInterval.Length)
         {
-            Debug.Log("Check EnemyData on Enemy.");
+            Debug.LogWarning("EnemyDataの攻撃アニメーション時の力の調整で要素数不一致が起きています");
+        }
+        if(playertransform == null)
+        {
+            GameObject Player= GameObject.FindWithTag("Player");
+            playertransform = Player.transform;
+            Debug.Log("PlayerのTransformを自動取得しました");
         }
     }
     void Update()
     {
+        if (GameTimeController.IsGameplayBlocked)
+            return;
         if(canChangeStatus)
         {
             BeforeDead();
@@ -110,6 +124,8 @@ public class EnemyController : MonoBehaviour, IDamageReceiver
     }
     void FixedUpdate()
     {
+        if (GameTimeController.IsGameplayBlocked)
+            return;
         ChasePlayer();
         AttackAction();
         //KnockBack();
@@ -141,23 +157,16 @@ public class EnemyController : MonoBehaviour, IDamageReceiver
             }
             else if(EnemyCurrentStatus == EnemyStatusBox.Detect)
             {
-                EnemyCurrentStatus = EnemyStatusBox.Stay;
+                EnemyCurrentStatus = EnemyStatusBox.Chase;
                 canChangeStatus = true;
             }
-            if(distanceX*distanceX + distanceY*distanceY < dataofenemy.enemyAttackRange*dataofenemy.enemyAttackRange)
+            if(distanceX*distanceX + distanceY*distanceY < dataofenemy.enemyAttackRange*dataofenemy.enemyAttackRange && EnemyCurrentStatus != EnemyStatusBox.Stay && EnemyCurrentStatus != EnemyStatusBox.Detect)
             {
                 if(!isInCoolTime)
                 {
                     enemyrb.linearVelocityX = 0f;
                     EnemyCurrentStatus = EnemyStatusBox.Attack;
-                    isInCoolTime = true;
-                    canChangeStatus = false;
-                    hasHitedEnemyAttack = false;
-                    attackActionPhase = -1;
-                    attackActionTime = 0f;
-                    passTimeAfterAttackFixed = 0f;
-                    passTimeAfterAttackCool = 0f;
-                    passTimeAfterAttackHit = 0;
+                    InitializeAttack();
                     /*viewAttackSpriteNumber = 0;
                     viewTimeAttackSprite = 0f;
                     attackActionPhase = -1;//初回のアクションを起こすため
@@ -230,6 +239,8 @@ public class EnemyController : MonoBehaviour, IDamageReceiver
             };
             enemyanim.SetTrigger(enemyAnimationTrigger);
             EnemyLatestStatu = EnemyCurrentStatus;
+            Debug.Log(enemyAnimationTrigger);
+            Debug.Log("AnimationのSetTriggerが上記に変更されました");
         }
     }
     void ChasePlayer()
@@ -278,26 +289,20 @@ public class EnemyController : MonoBehaviour, IDamageReceiver
     {
         if(EnemyCurrentStatus == EnemyStatusBox.Attack)
         {
-            if(passTimeAfterAttackHit < dataofenemy.enemyHitTime)
+            switch(dataofenemy.EnemyCurrentColor)
             {
-                passTimeAfterAttackHit += Time.deltaTime;
-            }
-            else if(!hasHitedEnemyAttack)
-            {
-                Collider2D hit = Physics2D.OverlapCircle(transform.position,dataofenemy.enemyHitRange,playerLayer);
-                distanceX = playertransform.position.x - transform.position.x;
-                if(hit != null && Vector2.Angle(transform.right,playertransform.position - transform.position) <= dataofenemy.enemyHitAngle)
-                {
-                    hasHitedEnemyAttack = true;
-                }
-                if(hasHitedEnemyAttack)
-                {
-                    Damageable target = hit.GetComponentInParent<Damageable>();
-                    if(target != null)
-                    {
-                        target.TakeDamage(dataofenemy.enemyAttack, dataofenemy.enemyGiveKnockBack*adjustFace,dataofenemy.enemyAttackInvincibleTime);
-                    }
-                }
+                case EnemyData.EnemyColor.Red:
+                    DebugAttack();
+                    return;
+                case EnemyData.EnemyColor.Blue:
+                    BlueAttack();
+                    return;
+                case EnemyData.EnemyColor.Yellow:
+                    YellowAttack();
+                    return;
+                default:
+                    DebugAttack();
+                    return;
             }
         }
     }
@@ -319,7 +324,11 @@ public class EnemyController : MonoBehaviour, IDamageReceiver
     void Dead()
     {
         Debug.Log("enemyDie");
-        gameObject.SetActive(false);
+        while(generatedObjects != null)
+        {
+            Destroy(generatedObjects[0]);
+        }
+        gameObject.SetActive(false);//Destroy()の方がいい説.
     }
     public void OnDamaged(float dama, Vector2 knock)
     {
@@ -336,7 +345,175 @@ public class EnemyController : MonoBehaviour, IDamageReceiver
             /*viewHurtSpriteNumber = 0;
             viewTimeHurtSprite = 0f;*/
             canChangeStatus = false;
+
+            //オブジェクト生成の中断.
+            if(generatedObjects != null)
+            {
+                List<int> removeindex = new List<int>();
+
+                switch(dataofenemy.EnemyCurrentColor)
+                {
+                    case EnemyData.EnemyColor.Red:
+                        Debug.LogWarning("存在しないオブジェクトが生成されています");
+                        return;
+                    case EnemyData.EnemyColor.Blue:
+                        for(int i = 0; i <= generatedObjects.Count; i++)
+                        {
+                            RockBox rockBox = generatedObjects[i].GetComponent<RockBox>();
+                            if (rockBox.isCreaking)
+                            {
+                                if(generatedObjects[i] == null){Debug.LogWarning("一時保存データの削除に失敗しています");break;}//breakでいいのか？switch文からの考察、一回放置.
+                                Destroy(generatedObjects[i]);
+                                removeindex.Add(i);//iを引けばいらない可能性。Countが変化するかと変化したときの影響を正確に判断できないため保留.
+                            }
+                        }
+                        int debugwhile = 0;
+                        while(removeindex != null)
+                        {
+                            generatedObjects.RemoveAt(removeindex[0]);
+                            removeindex.RemoveAt(0);
+                            debugwhile++;
+                            if(debugwhile >= 100)
+                            {
+                                Debug.LogWarning("while文が想定以上の回数繰り返されています");
+                                Destroy(gameObject);
+                            }
+                        }
+                        return;
+                    case EnemyData.EnemyColor.Yellow:
+                        return;
+                    default:
+                        Debug.LogWarning("存在しないオブジェクトが生成されています");
+                        return;
+                }
+            }
         }
+    }
+
+    //Attack()の各種メソッド.
+    void InitializeAttack()
+    {
+        isInCoolTime = true;
+        canChangeStatus = false;
+        hasHitedEnemyAttack = false;
+        attackActionPhase = -1;
+        attackActionTime = 0f;
+        passTimeAfterAttackFixed = 0f;
+        passTimeAfterAttackCool = 0f;
+        passTimeAfterAttackHit = 0f;
+        passTimeAfterAttackGenarate = 0f;
+        hadGenerate = false;
+        
+        int debugwhile = 0;
+        while(generatedObjects != null)//Listの各要素がnullのとき反応しないかが不安.
+        {
+            Destroy(generatedObjects[0]);
+            generatedObjects.RemoveAt(0);
+            debugwhile++;
+            if(debugwhile >= 100)
+            {
+                Debug.LogWarning("while文が想定以上の回数繰り返されています");
+                Destroy(gameObject);
+            }
+        }
+    }
+    void RedAttack()
+    {
+        //HitBox?を呼び出すメソッドを想定.
+        //passTimeAfterAttackHitを流用を想定.
+    }
+    void BlueAttack()
+    {
+        if(dataofenemy.enemyAttackObj == null || dataofenemy.enemyObjPopOffsetFromPlayer == null)
+        {
+            Debug.LogWarning("EnemyAttackの出現オブジェクト設定を見直して下さい");
+            return;
+        }
+        if(dataofenemy.enemyAttackObj.Length != dataofenemy.enemyObjPopOffsetFromPlayer.Length /*|| enemyObjPopOffsetFromPlayer.Length != enemyObjPopTiming.Length*/)
+        {
+            Debug.LogWarning("EnemyDataの出現オブジェクト設定で要素数の不一致が起きています");
+            return;
+        }
+        if(playertransform == null)
+        {
+            Debug.LogWarning("PlayerのLayerを確認して下さい");
+            return;
+        }
+        if(hadGenerate)return;
+
+        passTimeAfterAttackGenarate += Time.deltaTime;
+
+        if(passTimeAfterAttackGenarate >= dataofenemy.enemyObjPopTiming)
+        {
+            for(int i = 0; i < dataofenemy.enemyAttackObj.Length; i++)
+            {
+                GameObject obj = Instantiate(dataofenemy.enemyAttackObj[i],playertransform.position + dataofenemy.enemyObjPopOffsetFromPlayer[i],Quaternion.identity);
+                generatedObjects.Add(obj);
+            }
+            hadGenerate = true;
+            passTimeAfterAttackGenarate = 0f;
+        }
+    }
+    void YellowAttack()//Blueとは、Offsetのみが違う.
+    {
+        if(dataofenemy.enemyAttackObj == null || dataofenemy.enemyObjPopOffsetFromEnemy == null)
+        {
+            Debug.LogWarning("EnemyDataの出現オブジェクト設定を見直して下さい");
+            return;
+        }
+        if(dataofenemy.enemyAttackObj.Length != dataofenemy.enemyObjPopOffsetFromEnemy.Length)
+        {
+            Debug.LogWarning("EnemyDataの出現オブジェクト設定で要素数の不一致が起きています");
+            return;
+        }
+        if(playertransform == null)
+        {
+            Debug.LogWarning("PlayerのLayerを確認して下さい");
+            return;
+        }
+        if(hadGenerate)return;
+
+        passTimeAfterAttackGenarate += Time.deltaTime;
+
+        if(passTimeAfterAttackGenarate >= dataofenemy.enemyObjPopTiming)
+        {
+            for(int i = 0; i < dataofenemy.enemyAttackObj.Length; i++)
+            {
+                Instantiate(dataofenemy.enemyAttackObj[i],playertransform.position + dataofenemy.enemyObjPopOffsetFromEnemy[i],Quaternion.identity);
+            }
+            hadGenerate = true;
+            passTimeAfterAttackGenarate = 0f;
+        }
+    }
+    void DebugAttack()
+    {
+        Debug.Log("DebugAttack()が呼び出されました");
+        if(passTimeAfterAttackHit < dataofenemy.enemyHitTime)
+            {
+                passTimeAfterAttackHit += Time.deltaTime;
+            }
+            else if(!hasHitedEnemyAttack)
+            {
+                Collider2D hit = Physics2D.OverlapCircle(transform.position,dataofenemy.enemyHitRange,playerLayer);
+                distanceX = playertransform.position.x - transform.position.x;
+                if(hit != null && Vector2.Angle(transform.right,playertransform.position - transform.position) <= dataofenemy.enemyHitAngle)
+                {
+                    hasHitedEnemyAttack = true;
+                }
+                if(hasHitedEnemyAttack)
+                {
+                    Damageable target = hit.GetComponentInParent<Damageable>();
+                    if(target != null)
+                    {
+                        target.TakeDamage(dataofenemy.enemyAttack, dataofenemy.enemyGiveKnockBack*new Vector2(adjustFace,1),dataofenemy.enemyAttackInvincibleTime);
+                        Debug.Log("AttackSuccsess");
+                    }
+                }
+            }
+            else
+            {
+                hasHitedEnemyAttack = true;
+            }
     }
 
     //debug用

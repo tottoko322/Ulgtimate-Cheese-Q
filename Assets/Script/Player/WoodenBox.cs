@@ -1,13 +1,22 @@
 using UnityEngine;
 
-public class WoodenBox : MonoBehaviour
+public class WoodenBox : MonoBehaviour, IDamageReceiver
 {
-    [SerializeField] private int durability; //耐久値(木箱のHP)
-    [SerializeField] private bool canDestroy; //木箱が破壊可能か否か
-    [SerializeField] private bool canPush; //木箱が押せるか否か(移動可能か否か)
-    [SerializeField] private bool canPassingThrough; //木箱に当たり判定があるか否か
-
     public PolygonCollider2D col;
+
+    [SerializeField] 
+    [Tooltip("耐久値(木箱のHP)")]
+    private float woodenBoxHp;
+    [SerializeField] 
+    [Tooltip("木箱が破壊可能か否か")]
+    private bool canDestroy;
+    [SerializeField] 
+    [Tooltip("木箱が押せるか否か(移動可能か否か)")]
+    private bool canPush;
+    [SerializeField] 
+    [Tooltip("木箱に当たり判定があるか否か")]
+    private bool canPassingThrough;
+
     private Rigidbody2D rb;
 
     void Start()
@@ -19,8 +28,6 @@ public class WoodenBox : MonoBehaviour
 
     void FixedUpdate()
     {
-        BlowAway();
-        UpdateDurability();
         DestroyWoodenBox();
     }
 
@@ -41,14 +48,22 @@ public class WoodenBox : MonoBehaviour
         }
     }
 
-    void BlowAway() //攻撃を受けると吹き飛ぶ
+    public void OnDamaged(float damage, Vector2 knockBack)
     {
-        
-    }
+        if (!canDestroy)
+        {
+            return;
+        }
 
-    void UpdateDurability() //耐久値の計算
-    {
-        
+        woodenBoxHp -= damage;
+        Debug.Log("木箱へダメージ");
+
+        if (woodenBoxHp > 0f)
+        {
+            Debug.Log("木箱がノックバック");
+            rb.AddForce(knockBack, ForceMode2D.Impulse);
+        }
+
     }
 
     void DestroyWoodenBox() //木箱を壊す
@@ -58,7 +73,7 @@ public class WoodenBox : MonoBehaviour
             return;
         }
 
-        else if (canDestroy && durability <= 0f)
+        else if (canDestroy && woodenBoxHp <= 0f)
         {
             this.gameObject.SetActive(false);
         }
