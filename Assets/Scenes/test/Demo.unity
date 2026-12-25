@@ -921,22 +921,35 @@ MonoBehaviour:
   wallKickForce: 6
   wallRayLength: 1
   detachWallMultiplier: 0
-  ledgeClimbUpSpeed: 5
+  ledgeClimbUpSpeed: 4
   ledgeClimbForwardSpeed: 3
-  ledgeJumpUpTime: 0.4
-  ledgeJumpHorizontalTime: 0.3
+  ledgeJumpUpTime: 0.3
+  ledgeJumpHorizontalTime: 0.4
   ledgeJumpPower: 10
-  ledgeJumpHorizontalPower: 6
-  ledgeJumpInputWindow: 5
-  playerHp: 100
-  attackRange: 1
-  attackPosition: {x: 1, y: 0.5}
-  playerAttackDamage: 3
-  playerGiveKnockBack: {x: 3, y: 3}
-  playerAttackInvincibleTime: 1
+  playerAttack1Damage: 5
+  playerGiveKnockBack1: {x: 1, y: 1}
+  playerAttack1InvincibleTime: 0.5
+  attack1Range: 1
+  attack1Position: {x: 1, y: 0}
+  playerAttack2Damage: 10
+  playerGiveKnockBack2: {x: 2, y: 2}
+  playerAttack2InvincibleTime: 0.7
+  attack2Range: 1.7
+  attack2Position: {x: 1, y: 0.3}
+  timeUntillAttack2: 0.4230769
+  hitNumberUntllAttack2: 3
+  playerAttack3Damage: 15
+  playerGiveKnockBack3: {x: 3, y: 3}
+  playerAttack3InvincibleTime: 1
+  attack3Range: 1.5
+  attack3Position: {x: 0.7, y: 0.3}
+  chargingTimeUntillAttack3: 0.35
   hurtTime: 1
+  playerHp: 100
   evasionDistance: 3
-  evasionSpeed: 10
+  evasionTime: 0.5
+  evasionInvicibleTime: 0.3
+  minimumEvasionDistance: 0.12
 --- !u!212 &177625273
 SpriteRenderer:
   serializedVersion: 2
@@ -3833,6 +3846,84 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 489173891}
   m_CullTransparentMesh: 1
+--- !u!1 &525590660
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 525590661}
+  - component: {fileID: 525590662}
+  m_Layer: 8
+  m_Name: HurtBox
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &525590661
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 525590660}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 2097686851}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!61 &525590662
+BoxCollider2D:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 525590660}
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Density: 1
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_ForceSendLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_ForceReceiveLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_ContactCaptureLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_CallbackLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_IsTrigger: 1
+  m_UsedByEffector: 0
+  m_CompositeOperation: 0
+  m_CompositeOrder: 0
+  m_Offset: {x: 0, y: 0}
+  m_SpriteTilingProperty:
+    border: {x: 0, y: 0, z: 0, w: 0}
+    pivot: {x: 0, y: 0}
+    oldSize: {x: 0, y: 0}
+    newSize: {x: 0, y: 0}
+    adaptiveTilingThreshold: 0
+    drawMode: 0
+    adaptiveTiling: 0
+  m_AutoTiling: 0
+  m_Size: {x: 1, y: 1}
+  m_EdgeRadius: 0
 --- !u!1001 &526576353
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -4949,6 +5040,10 @@ PrefabInstance:
     - target: {fileID: 7882113563007020431, guid: ec85f110fd5305547b6be70f82f6cc40, type: 3}
       propertyPath: m_Name
       value: Enemy_blue
+      objectReference: {fileID: 0}
+    - target: {fileID: 7882113563007020431, guid: ec85f110fd5305547b6be70f82f6cc40, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -12223,6 +12318,7 @@ GameObject:
   - component: {fileID: 2097686851}
   - component: {fileID: 2097686850}
   - component: {fileID: 2097686849}
+  - component: {fileID: 2097686854}
   - component: {fileID: 2097686852}
   - component: {fileID: 2097686853}
   m_Layer: 3
@@ -12245,8 +12341,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::WoodenBox
   col: {fileID: 2097686852}
-  durability: 0
-  canDestroy: 0
+  woodenBoxHp: 30
+  canDestroy: 1
   canPush: 1
   canPassingThrough: 0
 --- !u!212 &2097686850
@@ -12317,10 +12413,11 @@ Transform:
   m_GameObject: {fileID: 2097686848}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -7.51, y: 3.54, z: 0}
+  m_LocalPosition: {x: -6.72, y: 3.44, z: 0}
   m_LocalScale: {x: 1.5, y: 1.5, z: 1}
   m_ConstrainProportionsScale: 0
-  m_Children: []
+  m_Children:
+  - {fileID: 525590661}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!60 &2097686852
@@ -12403,6 +12500,18 @@ Rigidbody2D:
   m_SleepingMode: 1
   m_CollisionDetection: 0
   m_Constraints: 0
+--- !u!114 &2097686854
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2097686848}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f707d39de94df6946b03a34ecdc9b7d6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Damageable
 --- !u!1 &2106609962
 GameObject:
   m_ObjectHideFlags: 0
