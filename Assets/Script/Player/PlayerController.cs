@@ -121,6 +121,11 @@ public class PlayerController : MonoBehaviour, IDamageReceiver
     //[Tooltip("ledgejumpの受け入れ時間")]
     //private float ledgeJumpInputWindow;
 
+    [Header("Attack")]
+    [SerializeField]
+    [Tooltip("攻撃中の移動速度")]
+    private float moveSpeedUntillAttack1;
+
     [Header("Attack1")]
     [SerializeField]
     [Tooltip("1段目の攻撃でプレイヤーが与えるダメージの大きさ")]
@@ -358,6 +363,7 @@ public class PlayerController : MonoBehaviour, IDamageReceiver
         //Debug.Log(isEvasionInvicible);
         //Debug.Log(evasionInvicibleTimer);
         //Debug.Log(canEvasion);
+        //Debug.Log(moveInputX);
     }
 
     public void ClearPendingInput()
@@ -518,7 +524,7 @@ public class PlayerController : MonoBehaviour, IDamageReceiver
 
     private void UpdateLocomotionState() //足場状態更新
     {
-        if (isGrounded || /*CurrentActionState == ActionState.Hurt ||*/ CurrentActionState == ActionState.Dead) //接地ならば足場状態Groundedへ
+        if (isGrounded || CurrentActionState == ActionState.Dead) //接地ならば足場状態Groundedへ
         {
             CurrentLocomotionState = LocomotionState.Grounded;
             hasUsedAirJump = false; //空中ジャンプの復活
@@ -852,9 +858,24 @@ public class PlayerController : MonoBehaviour, IDamageReceiver
         }
 
         rb.gravityScale = 0f;
-        rb.linearVelocity = new Vector2(0f, 0f); //慣性なし
 
-        moveInput = Vector2.zero;
+        if (canAttack3 || canAttack2)
+        {
+            rb.linearVelocity = new Vector2(moveSpeedUntillAttack1 * moveInput.x, 0f);
+        }
+        else if (directionBeforeAttack1 == 1 && moveInput.x == 1)
+        {
+            rb.linearVelocity = new Vector2(moveSpeedUntillAttack1, 0f);
+        }
+        else if (directionBeforeAttack1 == -1 && moveInput.x == -1)
+        {
+            rb.linearVelocity = new Vector2(-moveSpeedUntillAttack1, 0f);
+        }
+        else
+        {
+            rb.linearVelocity = new Vector2(0f, 0f);
+        }
+
         //Debug.Log("攻撃時の移動制限中");
     }
 
@@ -979,7 +1000,7 @@ public class PlayerController : MonoBehaviour, IDamageReceiver
 
     private void HandleGroundedMovement() //地面での左右移動
     {
-        if (CurrentActionState == ActionState.Hurt || isEvasion)
+        if (CurrentActionState == ActionState.Hurt|| CurrentActionState == ActionState.Attacking || isEvasion)
         {
             return;
         }
@@ -992,7 +1013,7 @@ public class PlayerController : MonoBehaviour, IDamageReceiver
 
     private void HandleAirMovement() //空中移動
     {
-        if (CurrentActionState == ActionState.Hurt)
+        if (CurrentActionState == ActionState.Hurt || CurrentActionState == ActionState.Attacking)
         {
             return;
         }

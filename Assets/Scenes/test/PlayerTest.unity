@@ -10091,6 +10091,7 @@ MonoBehaviour:
   ledgeJumpUpTime: 0.3
   ledgeJumpHorizontalTime: 0.4
   ledgeJumpPower: 10
+  moveSpeedUntillAttack1: 1
   playerAttack1Damage: 5
   playerGiveKnockBack1: {x: 2, y: 2}
   playerAttack1InvincibleTime: 0
@@ -10109,7 +10110,7 @@ MonoBehaviour:
   attack3Range: 1.5
   attack3Position: {x: 0.7, y: 0.3}
   chargingTimeUntillAttack3: 0.351
-  hurtTime: 0.5
+  hurtTime: 0.2
   playerHp: 1
   evasionDistance: 3
   evasionTime: 0.5
@@ -10721,7 +10722,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 7393284672050839887, guid: e9425cbdf28fb994eb7ae1267f74266a, type: 3}
       propertyPath: m_IsActive
-      value: 1
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
