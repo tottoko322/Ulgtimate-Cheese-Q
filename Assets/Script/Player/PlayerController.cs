@@ -1,4 +1,7 @@
 using JetBrains.Annotations;
+using Unity.VisualScripting;
+
+//using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.Haptics;
@@ -233,6 +236,8 @@ public class PlayerController : MonoBehaviour, IDamageReceiver
     private float hurtTimer;
     private bool isAttack;
     private bool canAttack;
+    private float directionBeforeAttack1;
+    private bool fixedPlayerDirection;
 
     private float attack2Timer;
     private int hitNumber = 0;
@@ -513,7 +518,7 @@ public class PlayerController : MonoBehaviour, IDamageReceiver
 
     private void UpdateLocomotionState() //足場状態更新
     {
-        if (isGrounded || CurrentActionState == ActionState.Hurt || CurrentActionState == ActionState.Dead) //接地ならば足場状態Groundedへ
+        if (isGrounded || /*CurrentActionState == ActionState.Hurt ||*/ CurrentActionState == ActionState.Dead) //接地ならば足場状態Groundedへ
         {
             CurrentLocomotionState = LocomotionState.Grounded;
             hasUsedAirJump = false; //空中ジャンプの復活
@@ -521,6 +526,10 @@ public class PlayerController : MonoBehaviour, IDamageReceiver
             //wallDirection = 0;
 
             canAttack = true;
+        }
+        else if (CurrentActionState == ActionState.Hurt)
+        {
+            CurrentLocomotionState = LocomotionState.Airborne;
         }
         else if (isRightTouchingWall || isLeftTouchingWall) //isTouchingWallがtrueならば足場状態WallClingへ
         {
@@ -588,7 +597,7 @@ public class PlayerController : MonoBehaviour, IDamageReceiver
             transform.localScale = new Vector3(moveInput.x, 1, 1);
             anim.SetBool("Run", true);
         }
-        else //スタンド
+        else if (CurrentActionState != ActionState.Attacking)//スタンド
         {
             transform.localScale = new Vector3(moveInputX, 1, 1);
             anim.SetBool("Run", false);
@@ -675,7 +684,7 @@ public class PlayerController : MonoBehaviour, IDamageReceiver
         }
 
         //回避
-        if (isEvasion && !chargingLevel2)
+        if (isEvasion/* && !chargingLevel2*/)
         {
             //Debug.Log("回避アニメーション開始");
             if (startEvasionInWalling)
@@ -701,13 +710,24 @@ public class PlayerController : MonoBehaviour, IDamageReceiver
             //Debug.Log("アタック１アニメーション開始");
             anim.SetBool("Attack1", true);
 
-            if (CurrentLocomotionState == LocomotionState.WallCling)
+            if (fixedPlayerDirection)
+            {
+                return;
+            }
+            else if (CurrentLocomotionState == LocomotionState.WallCling)
             {
                 moveInputX = -wallDirection;
                 transform.localScale = new Vector3(-moveInputX, 1f, 1f); //壁張り付き中に攻撃初段を出したときの向きの調整
 
                 transform.position += new Vector3(-wallDirection * 0.3f, 0f, 0f); //壁から離れた後に攻撃初段
                 Debug.Log("壁張り付き中に攻撃初段");
+            }
+            else
+            {
+                directionBeforeAttack1 = moveInputX;
+                transform.localScale = new Vector3(directionBeforeAttack1, 1f, 1f);
+                Debug.Log("壁以外で攻撃");
+                fixedPlayerDirection = true;
             }
         }
         else
@@ -720,6 +740,8 @@ public class PlayerController : MonoBehaviour, IDamageReceiver
         {
             //Debug.Log("アタック２アニメーション開始");
             anim.SetBool("Attack2", true);
+
+            transform.localScale = new Vector3(moveInputX, 1f, 1f);
         }
         else
         {
@@ -730,6 +752,7 @@ public class PlayerController : MonoBehaviour, IDamageReceiver
         if (canAttack3 && CurrentActionState != ActionState.Hurt)
         {
             Debug.Log("アタック３アニメーション");
+            transform.localScale = new Vector3(moveInputX, 1f, 1f);
             anim.SetBool("Attack3", true);
             anim.SetBool("Attack2", false);
         }
@@ -832,6 +855,7 @@ public class PlayerController : MonoBehaviour, IDamageReceiver
         rb.linearVelocity = new Vector2(0f, 0f); //慣性なし
 
         moveInput = Vector2.zero;
+        //Debug.Log("攻撃時の移動制限中");
     }
 
     private void Attack1() //アタック１の判定を出す(アタック１のアニメーションの途中で呼び出される)
@@ -900,6 +924,7 @@ public class PlayerController : MonoBehaviour, IDamageReceiver
     {
         Debug.Log("アタック１アニメーション終了");
         isAttack = false;
+        fixedPlayerDirection = false;
 
         //アタック３への派生
         if (chargingLevel3)
@@ -907,7 +932,7 @@ public class PlayerController : MonoBehaviour, IDamageReceiver
             canAttack3 = true;
         }
         //アタック２への派生
-        else if (chargingLevel2 && isEvasion) //アタック２ではなく回避
+        /*else if (chargingLevel2 && isEvasion) //アタック２ではなく回避
         {
             chargingLevel2 = false;
             canAttack2 = false;
@@ -916,7 +941,7 @@ public class PlayerController : MonoBehaviour, IDamageReceiver
             attack2Timer = 0f;
 
             Debug.Log("アタック２ではなく回避に派生");
-        }
+        }*/
         else if (chargingLevel2) //アタック２へ
         {
             canAttack2 = true;
@@ -932,7 +957,7 @@ public class PlayerController : MonoBehaviour, IDamageReceiver
         chargingLevel2 = false;
         canAttack2 = false;
         isAttack = false; //攻撃キーの連打でアタック１が出ないようにするため
-        isEvasion = false; //アタック２の回避ーを無効にする
+        isEvasion = false; //アタック２中の回避入力を無効にする
     }
     private void afterAtack3()
     {
@@ -1098,16 +1123,19 @@ public class PlayerController : MonoBehaviour, IDamageReceiver
 
     private void EnterWallCling() //重力操作、壁張り付きで空中ジャンプと急降下回復
     {
-        if (CurrentLocomotionState == LocomotionState.WallCling)
+        if (CurrentLocomotionState == LocomotionState.WallCling && CurrentActionState != ActionState.Hurt)
         {
             rb.gravityScale = 0f;
             hasUsedAirJump = false; //空中ジャンプ回復
             isFastFalling = false; //急降下回復
             canWallKick = false;
+
+            //Debug.Log("重力ゼロ");
         }
         else if (CurrentActionState != ActionState.Attacking)
         {
             rb.gravityScale = 1f;
+            //Debug.Log("重力１");
         }
 
         if (isRightTouchingWall || isAtRightLedge) //右の壁なら1
@@ -1122,10 +1150,11 @@ public class PlayerController : MonoBehaviour, IDamageReceiver
 
     private void HandleWallMovement() //壁での上下移動
     {
-        if (CurrentLocomotionState == LocomotionState.WallCling)
+        if (CurrentLocomotionState == LocomotionState.WallCling && CurrentActionState != ActionState.Hurt)
         {
             float velocityY = moveInput.y * wallMoveSpeed;
             rb.linearVelocity = new Vector2(0f, velocityY);
+            //Debug.Log("壁での上下移動");
         }
     }
 
@@ -1260,14 +1289,14 @@ public class PlayerController : MonoBehaviour, IDamageReceiver
             if (evasionInvicibleTime - evasionInvicibleTimer >= 0f && !finishEvasionInvicibleTime)
             {
                 isEvasionInvicible = true;
-                Debug.Log("無敵時間開始");
+                //Debug.Log("無敵時間開始");
             }
             else if (evasionInvicibleTime - evasionInvicibleTimer <= 0f)
             {
                 isEvasionInvicible = false;
                 finishEvasionInvicibleTime = true;
                 evasionInvicibleTimer = 0f;
-                Debug.Log("無敵時間終了");
+                //Debug.Log("無敵時間終了");
             }
 
             //回避の残りの距離
@@ -1321,6 +1350,7 @@ public class PlayerController : MonoBehaviour, IDamageReceiver
         if (CurrentLocomotionState == LocomotionState.Grounded || CurrentLocomotionState == LocomotionState.WallCling)
         {
             canEvasion = true;
+            Debug.Log("回避の再使用可能");
         }
 
         /*if ((beforeEvasionState == LocomotionState.Airborne || beforeEvasionState == LocomotionState.WallCling) && CurrentLocomotionState == LocomotionState.Grounded)

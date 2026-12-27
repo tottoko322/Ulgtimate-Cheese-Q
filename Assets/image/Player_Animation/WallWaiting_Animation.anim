@@ -6,7 +6,7 @@ AnimationClip:
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_Name: Player_Jump_Animation
+  m_Name: WallWaiting_Animation
   serializedVersion: 7
   m_Legacy: 0
   m_Compressed: 0
@@ -21,15 +21,13 @@ AnimationClip:
   - serializedVersion: 2
     curve:
     - time: 0
-      value: {fileID: 21300000, guid: 6bcae6769b9f58b49bfb52f1d8568d88, type: 3}
+      value: {fileID: 21300000, guid: 4ae1cb5b4b6d13e48baf9336709cd68d, type: 3}
     - time: 0.083333336
-      value: {fileID: 21300000, guid: ceda8db24df25a343bafb6020ec2de3a, type: 3}
+      value: {fileID: 21300000, guid: 660d1801274682648adcfd1d4d4f7b0f, type: 3}
     - time: 0.16666667
-      value: {fileID: 21300000, guid: 210472c23fb3dd74984b458b07609b4c, type: 3}
+      value: {fileID: 21300000, guid: 5193cdc9716573b4fb449ca7cbca4d26, type: 3}
     - time: 0.25
-      value: {fileID: 21300000, guid: 6ab93b06a4843854da90b1baf437bea1, type: 3}
-    - time: 0.33333334
-      value: {fileID: 21300000, guid: 4253b1bdef392f04494606a38ac83004, type: 3}
+      value: {fileID: 21300000, guid: 4ae1cb5b4b6d13e48baf9336709cd68d, type: 3}
     attribute: m_Sprite
     path: 
     classID: 212
@@ -52,22 +50,21 @@ AnimationClip:
       isIntCurve: 0
       isSerializeReferenceCurve: 0
     pptrCurveMapping:
-    - {fileID: 21300000, guid: 6bcae6769b9f58b49bfb52f1d8568d88, type: 3}
-    - {fileID: 21300000, guid: ceda8db24df25a343bafb6020ec2de3a, type: 3}
-    - {fileID: 21300000, guid: 210472c23fb3dd74984b458b07609b4c, type: 3}
-    - {fileID: 21300000, guid: 6ab93b06a4843854da90b1baf437bea1, type: 3}
-    - {fileID: 21300000, guid: 4253b1bdef392f04494606a38ac83004, type: 3}
+    - {fileID: 21300000, guid: 4ae1cb5b4b6d13e48baf9336709cd68d, type: 3}
+    - {fileID: 21300000, guid: 660d1801274682648adcfd1d4d4f7b0f, type: 3}
+    - {fileID: 21300000, guid: 5193cdc9716573b4fb449ca7cbca4d26, type: 3}
+    - {fileID: 21300000, guid: 4ae1cb5b4b6d13e48baf9336709cd68d, type: 3}
   m_AnimationClipSettings:
     serializedVersion: 2
     m_AdditiveReferencePoseClip: {fileID: 0}
     m_AdditiveReferencePoseTime: 0
     m_StartTime: 0
-    m_StopTime: 0.35000002
+    m_StopTime: 0.26666668
     m_OrientationOffsetY: 0
     m_Level: 0
     m_CycleOffset: 0
     m_HasAdditiveReferencePose: 0
-    m_LoopTime: 0
+    m_LoopTime: 1
     m_LoopBlend: 0
     m_LoopBlendOrientation: 0
     m_LoopBlendPositionY: 0

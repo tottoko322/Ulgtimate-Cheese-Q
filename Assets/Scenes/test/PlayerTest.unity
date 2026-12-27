@@ -1264,6 +1264,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::KeyConfig
   _actionRef: {fileID: 6167583735886985116, guid: c557d52d9b8f30e4cb32b067d329002d, type: 3}
+  _inputAsset: {fileID: 0}
+  _actionName: 
   _scheme: Keyboard
   _pathText: {fileID: 1704818470}
   _mask: {fileID: 441575411}
@@ -2734,6 +2736,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::KeyConfig
   _actionRef: {fileID: -6829416334458719812, guid: c557d52d9b8f30e4cb32b067d329002d, type: 3}
+  _inputAsset: {fileID: 0}
+  _actionName: 
   _scheme: Keyboard
   _pathText: {fileID: 374623092}
   _mask: {fileID: 441575411}
@@ -2789,6 +2793,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::KeyConfig
   _actionRef: {fileID: 7735948812746261912, guid: c557d52d9b8f30e4cb32b067d329002d, type: 3}
+  _inputAsset: {fileID: 0}
+  _actionName: 
   _scheme: Keyboard
   _pathText: {fileID: 145379297}
   _mask: {fileID: 441575411}
@@ -3218,7 +3224,7 @@ Transform:
   m_GameObject: {fileID: 426343653}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -1.51, y: -2.2, z: 0}
+  m_LocalPosition: {x: -9.13, y: 4.82, z: 0}
   m_LocalScale: {x: 2, y: 2, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -4127,6 +4133,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::KeyConfig
   _actionRef: {fileID: 4735238191347002172, guid: c557d52d9b8f30e4cb32b067d329002d, type: 3}
+  _inputAsset: {fileID: 0}
+  _actionName: 
   _scheme: Keyboard
   _pathText: {fileID: 212296333}
   _mask: {fileID: 441575411}
@@ -4977,6 +4985,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::KeyConfig
   _actionRef: {fileID: 1608446038578660962, guid: c557d52d9b8f30e4cb32b067d329002d, type: 3}
+  _inputAsset: {fileID: 0}
+  _actionName: 
   _scheme: Keyboard
   _pathText: {fileID: 326081993}
   _mask: {fileID: 441575411}
@@ -7623,6 +7633,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::KeyConfig
   _actionRef: {fileID: 8069005730286078022, guid: c557d52d9b8f30e4cb32b067d329002d, type: 3}
+  _inputAsset: {fileID: 0}
+  _actionName: 
   _scheme: Keyboard
   _pathText: {fileID: 2121277639}
   _mask: {fileID: 441575411}
@@ -7906,6 +7918,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::KeyConfig
   _actionRef: {fileID: 1611527142681881791, guid: c557d52d9b8f30e4cb32b067d329002d, type: 3}
+  _inputAsset: {fileID: 0}
+  _actionName: 
   _scheme: Keyboard
   _pathText: {fileID: 493723624}
   _mask: {fileID: 441575411}
@@ -10095,11 +10109,11 @@ MonoBehaviour:
   attack3Range: 1.5
   attack3Position: {x: 0.7, y: 0.3}
   chargingTimeUntillAttack3: 0.351
-  hurtTime: 1
+  hurtTime: 0.5
   playerHp: 1
   evasionDistance: 3
   evasionTime: 0.5
-  evasionInvicibleTime: 0.4
+  evasionInvicibleTime: 0.2
   minimumEvasionDistance: 0.12
 --- !u!114 &1745922061
 MonoBehaviour:
@@ -10350,6 +10364,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::KeyConfig
   _actionRef: {fileID: 404458285723295751, guid: c557d52d9b8f30e4cb32b067d329002d, type: 3}
+  _inputAsset: {fileID: 0}
+  _actionName: 
   _scheme: Keyboard
   _pathText: {fileID: 1796010134}
   _mask: {fileID: 441575411}
@@ -10645,11 +10661,11 @@ PrefabInstance:
       objectReference: {fileID: 1745922059}
     - target: {fileID: 6202294442659869915, guid: e9425cbdf28fb994eb7ae1267f74266a, type: 3}
       propertyPath: m_LocalPosition.x
-      value: -0.36
+      value: 0.42
       objectReference: {fileID: 0}
     - target: {fileID: 6202294442659869915, guid: e9425cbdf28fb994eb7ae1267f74266a, type: 3}
       propertyPath: m_LocalPosition.y
-      value: -0.04
+      value: -2.31
       objectReference: {fileID: 0}
     - target: {fileID: 6202294442659869915, guid: e9425cbdf28fb994eb7ae1267f74266a, type: 3}
       propertyPath: m_LocalPosition.z
@@ -10687,6 +10703,14 @@ PrefabInstance:
       propertyPath: enemyAttack
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 6600283132805539086, guid: e9425cbdf28fb994eb7ae1267f74266a, type: 3}
+      propertyPath: enemyGiveKnockBack.x
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 6600283132805539086, guid: e9425cbdf28fb994eb7ae1267f74266a, type: 3}
+      propertyPath: enemyGiveKnockBack.y
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: 7393284672050839887, guid: e9425cbdf28fb994eb7ae1267f74266a, type: 3}
       propertyPath: m_Name
       value: Enemy_red
@@ -10697,7 +10721,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 7393284672050839887, guid: e9425cbdf28fb994eb7ae1267f74266a, type: 3}
       propertyPath: m_IsActive
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -11751,6 +11775,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::KeyConfig
   _actionRef: {fileID: 5549241966971693206, guid: c557d52d9b8f30e4cb32b067d329002d, type: 3}
+  _inputAsset: {fileID: 0}
+  _actionName: 
   _scheme: Keyboard
   _pathText: {fileID: 416407439}
   _mask: {fileID: 441575411}
@@ -12356,6 +12382,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::KeyConfig
   _actionRef: {fileID: 1392560902188101554, guid: c557d52d9b8f30e4cb32b067d329002d, type: 3}
+  _inputAsset: {fileID: 0}
+  _actionName: 
   _scheme: Keyboard
   _pathText: {fileID: 898427308}
   _mask: {fileID: 441575411}
@@ -12787,6 +12815,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::KeyConfig
   _actionRef: {fileID: 267903514021676214, guid: c557d52d9b8f30e4cb32b067d329002d, type: 3}
+  _inputAsset: {fileID: 0}
+  _actionName: 
   _scheme: Keyboard
   _pathText: {fileID: 1864720941}
   _mask: {fileID: 441575411}
