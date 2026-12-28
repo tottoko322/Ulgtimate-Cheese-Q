@@ -185,6 +185,9 @@ public class PlayerController : MonoBehaviour, IDamageReceiver
     [SerializeField]
     [Tooltip("3段目の攻撃までの溜め時間")]
     private float chargingTimeUntillAttack3;
+    [SerializeField]
+    [Tooltip("3段目の攻撃の無敵時間の大きさ")]
+    private float invincibleTime;
 
     [Header("Hurt")]
     [SerializeField]
@@ -253,6 +256,8 @@ public class PlayerController : MonoBehaviour, IDamageReceiver
     private float charging3Timer;
     private bool chargingLevel3;
     private bool canAttack3;
+    private bool isInvincibleTimeInAttack3;
+    private float invincibleTimerInAttack3;
 
     private bool isEvasion;
     private bool startEvasionInWalling;
@@ -335,6 +340,7 @@ public class PlayerController : MonoBehaviour, IDamageReceiver
         Charging3();
 
         StartAttack();
+        Attack3InvincibleTimer();
 
         Evasion();
 
@@ -800,6 +806,7 @@ public class PlayerController : MonoBehaviour, IDamageReceiver
             chargingForAttack3 = false;
             charging3Timer = 0f;
             chargingLevel3 = false;
+            isInvincibleTimeInAttack3 = false;
 
             //回避の変数の初期化
             isEvasion = false;
@@ -938,6 +945,29 @@ public class PlayerController : MonoBehaviour, IDamageReceiver
         else
         {
             Debug.Log("アタック３失敗");
+        }
+    }
+
+    private void StartInvincibleTimeInAttack3() //三段目の攻撃の無敵時間の開始
+    {
+        isInvincibleTimeInAttack3 = true;
+        Debug.Log("三段目の攻撃中の無敵時間開始");
+    }
+
+    private void Attack3InvincibleTimer() //無敵時間のタイマーの処理
+    {
+        if (!isInvincibleTimeInAttack3)
+        {
+            return;
+        }
+
+        invincibleTimerInAttack3 += Time.fixedDeltaTime;
+
+        if (invincibleTime - invincibleTimerInAttack3 <= 0f)
+        {
+            isInvincibleTimeInAttack3 = false;
+            invincibleTimerInAttack3 = 0f;
+            Debug.Log("三段目の攻撃中の無敵時間終了");
         }
     }
 
@@ -1278,9 +1308,9 @@ public class PlayerController : MonoBehaviour, IDamageReceiver
 
     public void OnDamaged(float damage, Vector2 knockBack) //被弾処理
     {
-        if (CurrentActionState == ActionState.Dead || isEvasionInvicible)
+        if (CurrentActionState == ActionState.Dead || isEvasionInvicible || isInvincibleTimeInAttack3)
         {
-            Debug.Log("回避中で無敵");
+            Debug.Log("三段目の攻撃の無敵");
             return;
         }
 
