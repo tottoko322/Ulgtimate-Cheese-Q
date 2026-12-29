@@ -16,11 +16,38 @@ public class KeyConfig : MonoBehaviour
     private static KeyConfig activeRebind;
     private static int lastRebindFrame = -1;
     public static bool ConsumesMenuInput => activeRebind != null || lastRebindFrame == Time.frameCount;
+    private const string SaveKey = "KeyConfig";
 
     private void Awake()
     {
         _action = _actionRef != null ? _actionRef.action : _inputAsset?.FindAction(_actionName);
+        //RefreshDisplay();
+        LoadKeyConfig();
+    }
+
+    private void Start()
+    {
         RefreshDisplay();
+    }
+
+    public void SaveKeyConfig()
+    {
+        string json = _inputAsset.SaveBindingOverridesAsJson();
+
+        PlayerPrefs.SetString(SaveKey, json);
+        PlayerPrefs.Save();
+
+        Debug.Log("キー設定を保存しました");
+    }
+
+    public void LoadKeyConfig()
+    {
+        string json = PlayerPrefs.GetString(SaveKey, "");
+
+        if (!string.IsNullOrEmpty(json))
+        {
+            _inputAsset.LoadBindingOverridesFromJson(json);
+        }
     }
 
     public void StartRebinding()
