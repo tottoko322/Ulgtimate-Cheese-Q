@@ -474,7 +474,7 @@ public class EnemyController : MonoBehaviour, IDamageReceiver
     }
     void YellowAttack()//Blueとは、Offsetのみが違う.
     {
-        if(dataofenemy.enemyAttackObj == null || dataofenemy.enemyObjPopOffsetFromEnemy == null)
+        if(dataofenemy.enemyAttackObj.Length == 0 || dataofenemy.enemyObjPopOffsetFromEnemy.Length == 0)
         {
             Debug.LogWarning("EnemyDataの出現オブジェクト設定を見直して下さい");
             return;
@@ -497,7 +497,10 @@ public class EnemyController : MonoBehaviour, IDamageReceiver
         {
             for(int i = 0; i < dataofenemy.enemyAttackObj.Length; i++)
             {
-                Instantiate(dataofenemy.enemyAttackObj[i],transform.position + dataofenemy.enemyObjPopOffsetFromEnemy[i],Quaternion.identity);
+                Debug.Log("オブジェクトの生成を開始します");
+                dataofenemy.blueRockcs[i].canBroken = false;
+                dataofenemy.enemyAttackObj[i].SetActive(true);
+                dataofenemy.enemyAttackObj[i].transform.position = transform.position + dataofenemy.enemyObjPopOffsetFromEnemy[i];
             }
             hadGenerate = true;
             passTimeAfterAttackGenarate = 0f;
