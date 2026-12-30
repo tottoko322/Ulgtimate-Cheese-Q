@@ -38,6 +38,8 @@ public class EnemyData : MonoBehaviour
     [Header("黄敵専用")]
     public Vector2 backForce;
     public float enemyBackRange;
+    public Vector2 enemyCheckBackOffset;
+    public Vector2 enemyCheckBackBox{get; private set;} = new (2,1);
     public Vector3[] enemyObjPopOffsetFromEnemy;
 
     //アニメーション設定。

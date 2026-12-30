@@ -10,6 +10,7 @@ public class EnemyController : MonoBehaviour, IDamageReceiver
     //private SpriteRenderer sr;
     [SerializeField] private Animator enemyanim;
     [SerializeField] LayerMask playerLayer;
+    [SerializeField] LayerMask groundLayer;
 
     [Header("状態確認(変更非推奨)")]
     public EnemyStatusBox EnemyCurrentStatus{get; private set;}
@@ -286,6 +287,8 @@ public class EnemyController : MonoBehaviour, IDamageReceiver
     }
     void BackMotion()
     {
+        Collider2D hit = Physics2D.OverlapBox(dataofenemy.enemyCheckBackOffset,dataofenemy.enemyCheckBackBox,0,groundLayer);
+        if(!hit)canChangeStatus = true;
         enemyrb.AddForce(dataofenemy.backForce,ForceMode2D.Impulse);
     }
     void AttackAction()
