@@ -31,11 +31,14 @@ public class EnemyData : MonoBehaviour
     //Attack()用.
     [Header("出現オブジェクト設定")]
     public GameObject[] enemyAttackObj;
-    public Vector3[] enemyObjPopOffsetFromPlayer;
-    public Vector3[] enemyObjPopOffsetFromEnemy;
     public float enemyObjPopTiming;
     [Header("青敵専用")]
+    public Vector3[] enemyObjPopOffsetFromPlayer;
     public RockBox[] blueRockcs;
+    [Header("黄敵専用")]
+    public Vector2 backForce;
+    public float enemyBackRange;
+    public Vector3[] enemyObjPopOffsetFromEnemy;
 
     //アニメーション設定。
     [Header("アニメーション時間をそのまま入れる")]

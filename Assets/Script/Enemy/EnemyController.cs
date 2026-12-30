@@ -23,6 +23,7 @@ public class EnemyController : MonoBehaviour, IDamageReceiver
         Stay,
         Detect,
         Chase,
+        Back,
         Attack,
         Hurt,
         Dead
@@ -177,6 +178,23 @@ public class EnemyController : MonoBehaviour, IDamageReceiver
                 EnemyCurrentStatus = EnemyStatusBox.Stay;
                 canChangeStatus = true;
             }
+            if(distanceX*distanceX + distanceY*distanceY < dataofenemy.enemyBackRange * dataofenemy.enemyBackRange && dataofenemy.EnemyCurrentColor == EnemyData.EnemyColor.Yellow)
+            {
+                EnemyCurrentStatus = EnemyStatusBox.Back;
+                canChangeStatus = false;
+            }
+        }
+    }
+    void ControlStatus()
+    {
+        switch (EnemyCurrentStatus)
+        {
+            case EnemyStatusBox.Back:
+                canChangeStatus = true;
+                break;
+            default:
+                Debug.LogWarning("変わらないといけないStatusが変更されていません");
+                break;
         }
     }
     void CheckTime()
@@ -230,6 +248,7 @@ public class EnemyController : MonoBehaviour, IDamageReceiver
                 EnemyStatusBox.Stay => "StayTrigger",
                 EnemyStatusBox.Detect => "DetectTrigger",
                 EnemyStatusBox.Chase => "ChaseTrigger",
+                EnemyStatusBox.Back => "BackTrigger",
                 EnemyStatusBox.Attack => "AttackTrigger",
                 EnemyStatusBox.Hurt => "HurtTrigger",
                 EnemyStatusBox.Dead => "DeadTrigger",
@@ -264,6 +283,10 @@ public class EnemyController : MonoBehaviour, IDamageReceiver
                 }
             }
         }
+    }
+    void BackMotion()
+    {
+        enemyrb.AddForce(dataofenemy.backForce,ForceMode2D.Impulse);
     }
     void AttackAction()
     {
