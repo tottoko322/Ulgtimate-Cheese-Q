@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 
 public class FlyRock : MonoBehaviour
@@ -19,8 +20,7 @@ public class FlyRock : MonoBehaviour
     public void ShotRock(Vector2 pltr)//生成時呼び出し.
     {
         rb.linearVelocity = Vector2.zero;
-        pltr = pltr / pltr.x;
-        rb.AddForce(pltr*shotForce,ForceMode2D.Impulse);
+        rb.AddForce(pltr.normalized*shotForce,ForceMode2D.Impulse);
     }
     public void FadeOut()//消滅時呼び出し.
     {

@@ -386,7 +386,7 @@ public class EnemyController : MonoBehaviour, IDamageReceiver
                     }
                     break;
                 case EnemyData.EnemyColor.Yellow:
-                    Debug.LogWarning("まだ作ってない挙動だよ");
+                    ResetAttackObj();
                     break;
                 default:
                     Debug.LogWarning("まだ作ってない挙動だよ");
@@ -425,7 +425,11 @@ public class EnemyController : MonoBehaviour, IDamageReceiver
                 }
                 break;
             case EnemyData.EnemyColor.Yellow:
-                Debug.LogWarning("まだ作ってない挙動だよ");
+                for(int i = 0; i < dataofenemy.enemyAttackObj.Length; i++)
+                {
+                    dataofenemy.flyRockcs[i].FadeOut();
+                    Debug.Log("壊します");
+                }
                 break;
             default:
                 Debug.LogWarning("まだ作ってない挙動だよ");
@@ -497,11 +501,12 @@ public class EnemyController : MonoBehaviour, IDamageReceiver
         {
             for(int i = 0; i < dataofenemy.enemyAttackObj.Length; i++)
             {
+                distanceX = playertransform.position.x - transform.position.x;
+                distanceY = playertransform.position.y - transform.position.y;
                 Debug.Log("オブジェクトの生成を開始します");
-                dataofenemy.blueRockcs[i].canBroken = false;
                 dataofenemy.enemyAttackObj[i].SetActive(true);
                 dataofenemy.enemyAttackObj[i].transform.position = transform.position + dataofenemy.enemyObjPopOffsetFromEnemy[i];
-                dataofenemy.flyRockcs[i].ShotRock(playertransform.position);
+                dataofenemy.flyRockcs[i].ShotRock(new Vector2(distanceX-dataofenemy.enemyObjPopOffsetFromEnemy[i].x,distanceY-dataofenemy.enemyObjPopOffsetFromEnemy[i].y));
             }
             hadGenerate = true;
             passTimeAfterAttackGenarate = 0f;
