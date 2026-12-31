@@ -41,6 +41,7 @@ public class EnemyData : MonoBehaviour
     public Vector2 enemyCheckBackOffset;
     public Vector2 enemyCheckBackBox{get; private set;} = new (2,1);
     public Vector3[] enemyObjPopOffsetFromEnemy;
+    public FlyRock[] flyRockcs;
 
     //アニメーション設定。
     [Header("アニメーション時間をそのまま入れる")]

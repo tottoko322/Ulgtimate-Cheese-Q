@@ -501,6 +501,7 @@ public class EnemyController : MonoBehaviour, IDamageReceiver
                 dataofenemy.blueRockcs[i].canBroken = false;
                 dataofenemy.enemyAttackObj[i].SetActive(true);
                 dataofenemy.enemyAttackObj[i].transform.position = transform.position + dataofenemy.enemyObjPopOffsetFromEnemy[i];
+                dataofenemy.flyRockcs[i].ShotRock(playertransform.position);
             }
             hadGenerate = true;
             passTimeAfterAttackGenarate = 0f;
