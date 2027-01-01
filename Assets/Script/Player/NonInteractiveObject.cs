@@ -3,17 +3,42 @@ using UnityEngine;
 public class NonInteractiveObject : MonoBehaviour
 {
     [Header("AutoScroll")]
-    [SerializeField] private bool isAutoScroll;
-    [SerializeField] private float autoScrollSpeed;
+    [SerializeField] 
+    [Tooltip("横スクロールか否か")]
+    private bool isSideAutoScroll;
+    [SerializeField] 
+    [Tooltip("横スクロールの速度")]
+    private float sideAutoScrollSpeed;
 
+    [SerializeField] 
+    [Tooltip("縦スクロールか否か")]
+    private bool isVerticalAutoScroll;
+    [SerializeField] 
+    [Tooltip("縦スクロールの速度")]
+    private float verticalAutoScrollSpeed;
+    
     [Header("FollowingScroll")]
-    [SerializeField] private bool isfollowingPlayer;
-    [SerializeField] private bool isFixedYAxis;
-    [SerializeField] private float scrollSpeed;
+    [SerializeField] 
+    [Tooltip("プレイヤーを追従するか否か")]
+    private bool isfollowingPlayer;
+    [SerializeField] 
+    [Tooltip("プレイヤーを追従する速度")]
+    private float followingSpeed;
+    [SerializeField, Range(0f, 1f)] 
+    [Tooltip("X軸について、カメラ移動に対する背景の移動割合")]
+    private float parallaxRatioX;
+    [SerializeField, Range(0f, 1f)] 
+    [Tooltip("Y軸について、カメラ移動に対する背景の移動割合")]
+    private float parallaxRatioY;
+    
 
     [Header("Appearance")]
-    [SerializeField] private Color tint = Color.white;
-    [SerializeField, Range(0f,1f)] private float opacity;
+    [SerializeField] 
+    [Tooltip("オブジェクトの色を指定")]
+    private Color tint = Color.white; 
+    [SerializeField, Range(0f,1f)]
+    [Tooltip("オブジェクトの透明度")]
+    private float opacity;
 
     private Transform mainCamera;
 
@@ -48,31 +73,30 @@ public class NonInteractiveObject : MonoBehaviour
 
     void IsAutoScroll()
     {
-        if (isAutoScroll)
+        Vector3 autoMove = Vector3.zero;
+        if (isSideAutoScroll)
         {
-            transform.position -= new Vector3(autoScrollSpeed, 0f, 0f);
+            autoMove.x -= sideAutoScrollSpeed;
         }
+
+        if (isVerticalAutoScroll)
+        {
+            autoMove.y += verticalAutoScrollSpeed;
+        }
+        transform.position += autoMove * Time.deltaTime;
     }
 
     void ScrollSpeed() //視差
     {
-        if (isAutoScroll || !isfollowingPlayer)
+        if (isSideAutoScroll || isVerticalAutoScroll || !isfollowingPlayer)
         {
             return;
         }
 
-        if (!isFixedYAxis)
-        {
-            Vector3 cameraMovement = mainCamera.position - startCameraPosition;
+        Vector3 cameraMovement = mainCamera.position - startCameraPosition;
 
-            transform.position = cameraMovement * scrollSpeed + startObjectPosition;
-        }
+        Vector3 targetPosition = startObjectPosition + new Vector3(cameraMovement.x * parallaxRatioX, cameraMovement.y * parallaxRatioY, 0f);
 
-        else
-        {
-            Vector3 cameraMovement = mainCamera.position - startCameraPosition;
-
-            transform.position = new Vector3(cameraMovement.x * scrollSpeed + startObjectPosition.x, transform.position.y, cameraMovement.z * scrollSpeed + startObjectPosition.z);
-        }
+        transform.position = Vector3.MoveTowards(transform.position, targetPosition, followingSpeed * Time.deltaTime);
     }
 }

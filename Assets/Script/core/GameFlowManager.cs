@@ -4,6 +4,19 @@ using UnityEngine.SceneManagement;
 public class GameFlowManager : MonoBehaviour
 {
     public static GameFlowManager Instance { get; private set; }
+    private static bool startAtTitle;
+
+    // Direct test-scene launches also pass through Bootstrap before the title.
+    public static void ReturnToTitle()
+    {
+        if (Instance != null)
+        {
+            Instance.GoToTitle();
+            return;
+        }
+        startAtTitle = true;
+        SceneManager.LoadScene("Bootstrap");
+    }
 
     [SerializeField] private SaveManager saveManager;
 
@@ -24,7 +37,15 @@ public class GameFlowManager : MonoBehaviour
    }
     private void Start()
     {
-        DecideStartScene();
+        if (startAtTitle)
+        {
+            startAtTitle = false;
+            GoToTitle();
+        }
+        else
+        {
+            DecideStartScene();
+        }
     }
 
     private void DecideStartScene()

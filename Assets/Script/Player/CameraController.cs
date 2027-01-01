@@ -3,22 +3,47 @@ using UnityEngine.InputSystem;
 
 public class CameraController : MonoBehaviour
 {
-    [Header("Target")]
+    [SerializeField] private InputActionAsset inputActions; //キーコンフィグ
+    [SerializeField] private DialogueManager DiaMana;
     [SerializeField] private Transform Player;
 
     [Header("Look Ahead")]
-    [SerializeField] private float horizontalLookAhead;
-    [SerializeField] private float verticalLookAhead;
+    [SerializeField] 
+    [Tooltip("x方向の先読み")]
+    private float horizontalLookAhead;
+    [SerializeField] 
+    [Tooltip("y方向の先読み")]
+    private float verticalLookAhead;
 
     [Header("Camera Movement")]
-    [SerializeField] private float horizontalSmoothTime;
-    [SerializeField] private float verticalSmoothTime;
+    [SerializeField] 
+    [Tooltip("横方向のカメラの追尾する時間(値が小さいと早く追尾)")]
+    private float horizontalSmoothTime;
+    [SerializeField] 
+    [Tooltip("縦方向のカメラの追尾する時間")]
+    private float verticalSmoothTime;
 
     private Vector3 cameraPosition;
     private Vector3 lookAhead;
     private float horizontalVelocity;
     private float verticalVelocity;
 
+    private InputActionMap keyControl;
+
+    private InputAction moveRightCamera;
+    private InputAction moveLeftCamera;
+    private InputAction moveUpCamera;
+    private InputAction moveDownCamera;
+
+    void Start()
+    {
+        keyControl = inputActions.FindActionMap("KeyControl", true);
+        moveRightCamera = keyControl.FindAction("MoveRight", true);
+        moveLeftCamera = keyControl.FindAction("MoveLeft", true);
+        moveUpCamera = keyControl.FindAction("WallUp", true);
+        moveDownCamera = keyControl.FindAction("WallDown", true);
+    }
+    
     void Update()
     {
         CameraReadInput();
@@ -26,27 +51,34 @@ public class CameraController : MonoBehaviour
 
     void LateUpdate()
     {
+        if (GameTimeController.IsGameplayBlocked)
+            return;
         CameraPosition();
     }
 
     private void CameraReadInput() //WASDキー
     {
+        if (DiaMana != null && DiaMana.isDialogue)
+        {
+            return;
+        }
+
         lookAhead = Vector3.zero;
 
-        if (Keyboard.current.dKey.isPressed)
+        if (moveRightCamera.IsPressed())
         {
             lookAhead.x += horizontalLookAhead;
         }
-        if (Keyboard.current.aKey.isPressed)
+        if (moveLeftCamera.IsPressed())
         {
             lookAhead.x -= horizontalLookAhead;
         }
 
-        if (Keyboard.current.wKey.isPressed)
+        if (moveUpCamera.IsPressed())
         {
             lookAhead.y += verticalLookAhead;
         }
-        if (Keyboard.current.sKey.isPressed)
+        if (moveDownCamera.IsPressed())
         {
             lookAhead.y -= verticalLookAhead;
         }
