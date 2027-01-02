@@ -14,8 +14,6 @@ public class EnemyController : MonoBehaviour, IDamageReceiver
     [SerializeField] LayerMask playerLayer;
     [SerializeField] LayerMask groundLayer;
     [Tooltip("赤敵の爪。攻撃クリップのイベントで判定を開閉します。")]
-    [SerializeField] private Hitbox clawHitbox;
-    private readonly AttackData clawAttack = new AttackData();
 
     [Header("状態確認(変更非推奨)")]
     public EnemyStatusBox EnemyCurrentStatus{get; private set;}
@@ -121,8 +119,6 @@ public class EnemyController : MonoBehaviour, IDamageReceiver
     {
         if (GameTimeController.IsGameplayBlocked)
             return;
-        if (clawHitbox != null && EnemyCurrentStatus == EnemyStatusBox.Attack && canChangeStatus)
-            EndClaw();
         if(canChangeStatus)
         {
             BeforeDead();
@@ -269,16 +265,6 @@ public class EnemyController : MonoBehaviour, IDamageReceiver
                 EnemyStatusBox.Dead => "DeadTrigger",
                 _ => "ChaseStatus"//趣味。バグったときは動いていてほしい()
             };
-            if (EnemyCurrentStatus == EnemyStatusBox.Attack && clawHitbox != null
-                && dataofenemy.EnemyCurrentColor == EnemyData.EnemyColor.Red)
-            {
-                // 近距離でChaseを経由しない場合も、突進と爪を同じ開始点にそろえる。
-                enemyanim.Play("Base Layer.EnemyAnimationAttack", 0, 0f);
-            }
-            else
-            {
-                enemyanim.SetTrigger(enemyAnimationTrigger);
-            }
             EnemyLatestStatu = EnemyCurrentStatus;
             Debug.Log(enemyAnimationTrigger);
             Debug.Log("AnimationのSetTriggerが上記に変更されました");
@@ -301,9 +287,10 @@ public class EnemyController : MonoBehaviour, IDamageReceiver
     }
     void BackMotion()
     {
-        Collider2D hit = Physics2D.OverlapBox(dataofenemy.enemyCheckBackOffset,dataofenemy.enemyCheckBackBox,0,groundLayer);
+        FacePlayer();
+        Collider2D hit = Physics2D.OverlapBox(transform.position + dataofenemy.enemyCheckBackOffset*adjustFace,dataofenemy.enemyCheckBackBox,0,groundLayer);
         if(!hit)canChangeStatus = true;
-        enemyrb.AddForce(dataofenemy.backForce,ForceMode2D.Impulse);
+        else enemyrb.AddForce(dataofenemy.backForce,ForceMode2D.Impulse);
     }
     void AttackAction()
     {
@@ -330,7 +317,7 @@ public class EnemyController : MonoBehaviour, IDamageReceiver
             switch(dataofenemy.EnemyCurrentColor)
             {
                 case EnemyData.EnemyColor.Red:
-                    if (clawHitbox == null) DebugAttack();
+                    DebugAttack();
                     return;
                 case EnemyData.EnemyColor.Blue:
                     BlueAttack();
@@ -387,7 +374,7 @@ public class EnemyController : MonoBehaviour, IDamageReceiver
             switch (dataofenemy.EnemyCurrentColor)
             {
                 case EnemyData.EnemyColor.Red:
-                    Debug.LogWarning("まだ作ってない挙動だよ");
+                    Debug.Log("まだ作ってない挙動だよ");
                     break;
                 case EnemyData.EnemyColor.Blue:
                     for(int i = 0; i < dataofenemy.enemyAttackObj.Length; i++)
@@ -398,6 +385,7 @@ public class EnemyController : MonoBehaviour, IDamageReceiver
                             dataofenemy.blueRockcs[i].InitializeRock();
                             dataofenemy.enemyAttackObj[i].SetActive(false);
                         }
+                        else ResetAttackObj();
                     }
                     break;
                 case EnemyData.EnemyColor.Yellow:
@@ -459,21 +447,9 @@ public class EnemyController : MonoBehaviour, IDamageReceiver
     // 赤敵の爪が伸びるフレームと戻るフレームに対応するAnimation Event。
     private void BeginClaw()
     {
-        if (clawHitbox == null || EnemyCurrentStatus != EnemyStatusBox.Attack
-            || dataofenemy.EnemyCurrentColor != EnemyData.EnemyColor.Red
-            || currentHP <= 0f || GameTimeController.IsGameplayBlocked)
-            return;
-
-        clawAttack.stage = AttackStage.Normal;
-        clawAttack.damage = dataofenemy.enemyAttack;
-        clawAttack.knockBack = dataofenemy.enemyGiveKnockBack;
-        clawAttack.invincibleTime = dataofenemy.enemyAttackInvincibleTime;
-        clawHitbox.BeginAttack(adjustFace, clawAttack);
     }
     private void EndClaw()
     {
-        if (clawHitbox != null)
-            clawHitbox.EndAttack();
     }
     private void OnDisable()
     {
